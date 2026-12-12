@@ -1,0 +1,81 @@
+name: build-and-push.yaml
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+
+jobs:
+  environment:
+    runs-on: ubuntu-latest
+    outputs:
+      appVersion: ${{ steps.app.outputs.appVersion }}
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Read App Version
+      id: app
+      run: |
+        # <major>.<minor> from the latest vX.Y tag, patch = commits since that tag.
+        TAG=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null) || {
+          echo "::error::No vX.Y git tag found. Create one, e.g. git tag v1.2 && git push --tags"
+          exit 1
+        }
+        APP_VERSION="${TAG#v}.$(git rev-list --count "$TAG"..HEAD)"
+        echo "appVersion=$APP_VERSION" >> $GITHUB_OUTPUT
+        echo "App version: $APP_VERSION"
+    
+  docker:
+    needs: environment
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Log in to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Build and Push Docker Image
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        push: ${{ github.event_name == 'push' }}
+        platforms: linux/amd64,linux/arm64
+        tags: |
+          ghcr.io/${{ github.repository }}:latest
+          ghcr.io/${{ github.repository }}:${{ github.sha }}
+          ghcr.io/${{ github.repository }}:${{ needs.environment.outputs.appVersion }}
+        build-args: |
+          APP_VERSION=${{ needs.environment.outputs.appVersion }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+    
+    - name: Trigger helm image bump
+      if: github.event_name == 'push'
+      env:
+        GH_TOKEN: ${{ secrets.HELM_DISPATCH_TOKEN }}
+        TAG: ${{ needs.environment.outputs.appVersion }}
+        CHART: ${{ github.event.repository.name }}
+      run: |
+        gh api repos/chris911e/helm/dispatches \
+          -f event_type=image-published \
+          -F "client_payload[chart]=$CHART" \
+          -F "client_payload[tag]=$TAG" \
+          -F "client_payload[env]=dev"
