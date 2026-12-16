@@ -1,0 +1,83 @@
+/* Design tokens: warm, calm, earthy. Light by default, dark follows the system unless set. */
+:root {
+  --bg: #FAF7F2;
+  --surface: #FFFDF9;
+  --surface-2: #F3EEE6;
+  --surface-3: #EAE3D8;
+  --text: #3B3631;
+  --muted: #716760;
+  --line: rgba(59, 54, 49, 0.09);
+  --hatch: rgba(59, 54, 49, 0.07);
+
+  --sage: #7F9172;
+  --sage-strong: #56694A;
+  --sage-soft: #E5EBDD;
+  --terra: #C46F52;
+  --terra-strong: #A04F35;
+  --terra-soft: #F5E2D9;
+  --sand: #D9C4A3;
+  --sand-soft: #F3EADB;
+  --ok: #8F6B1F;
+  --ok-soft: #F3E8CC;
+  --focus: #5E7EA0;
+
+  --shadow: 0 1px 2px rgba(70, 50, 30, 0.04), 0 6px 20px rgba(70, 50, 30, 0.05);
+  --shadow-lift: 0 2px 4px rgba(70, 50, 30, 0.06), 0 12px 32px rgba(70, 50, 30, 0.10);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --t: 140ms ease;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #24201C;
+    --surface: #2D2823;
+    --surface-2: #36302A;
+    --surface-3: #403830;
+    --text: #EDE6DC;
+    --muted: #B3A899;
+    --line: rgba(237, 230, 220, 0.09);
+    --hatch: rgba(237, 230, 220, 0.07);
+    --sage: #9DB08E;
+    --sage-strong: #B3C6A3;
+    --sage-soft: #3A4234;
+    --terra: #E0906F;
+    --terra-strong: #EFA587;
+    --terra-soft: #4A3229;
+    --sand: #B89C74;
+    --sand-soft: #3E352B;
+    --ok: #E2C07A;
+    --ok-soft: #463B25;
+    --focus: #9DB8D6;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.18);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #24201C;
+  --surface: #2D2823;
+  --surface-2: #36302A;
+  --surface-3: #403830;
+  --text: #EDE6DC;
+  --muted: #B3A899;
+  --line: rgba(237, 230, 220, 0.09);
+  --hatch: rgba(237, 230, 220, 0.07);
+  --sage: #9DB08E;
+  --sage-strong: #B3C6A3;
+  --sage-soft: #3A4234;
+  --terra: #E0906F;
+  --terra-strong: #EFA587;
+  --terra-soft: #4A3229;
+  --sand: #B89C74;
+  --sand-soft: #3E352B;
+  --ok: #E2C07A;
+  --ok-soft: #463B25;
+  --focus: #9DB8D6;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 20px rgba(0, 0, 0, 0.18);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
+}

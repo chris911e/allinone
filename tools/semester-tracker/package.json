@@ -1,0 +1,13 @@
+{
+  "name": "semester-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cozy semester tracker for ZHAW modules: weekly grid, grades, stats, forecasts.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test test/",
+    "size": "node scripts/size.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

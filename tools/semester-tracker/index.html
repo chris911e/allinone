@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semester-Tracker</title>
+  <meta name="description" content="Gemütlicher Semester-Tracker: Wochenraster pro Modul, Vornoten, Statistiken und Prognosen. Läuft offline, Daten bleiben lokal.">
+  <meta name="theme-color" content="#FAF7F2">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+  <link rel="modulepreload" href="src/model.js">
+  <link rel="modulepreload" href="src/grades.js">
+  <link rel="modulepreload" href="src/store.js">
+  <link rel="modulepreload" href="src/ui/overview.js">
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try { const t = JSON.parse(localStorage.getItem('semester-tracker'))?.settings?.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+  <div id="app" class="app"><p class="loading">Lädt …</p></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript><p class="loading">Diese App braucht JavaScript.</p></noscript>
+</body>
+</html>
