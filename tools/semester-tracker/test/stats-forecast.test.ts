@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seedSemester } from '../src/seed.js';
-import { backlog, gradeStats, labelCompletion, moduleCompletion, rowCounts, streak, weeklyTotals } from '../src/stats.js';
-import { linearRegression, projectVornote, requiredExam, semesterForecast } from '../src/forecast.js';
-import { createModule, createRow } from '../src/model.js';
+import { sampleSemester } from './fixtures/sample.ts';
+import { backlog, gradeStats, labelCompletion, moduleCompletion, rowCounts, streak, weeklyTotals } from '../src/stats.ts';
+import { linearRegression, projectVornote, requiredExam, semesterForecast } from '../src/forecast.ts';
+import { createModule, createRow } from '../src/model.ts';
+import type { Module } from '../src/types.ts';
 
-const sem = () => seedSemester();
-const mod = (k) => sem().modules.find((m) => m.kuerzel === k);
+const sem = () => sampleSemester();
+const mod = (k: string): Module => sem().modules.find((m) => m.kuerzel === k)!;
 
 test('row and module completion', () => {
   const ads = mod('ADS');
@@ -45,8 +46,8 @@ test('grade stats', () => {
   const g = gradeStats(mod('DB'));
   assert.equal(g.count, 3);
   assert.equal(g.best, 5.64);
-  assert.ok(Math.abs(g.mean - 13.85 / 3) < 1e-9);
-  assert.ok(g.sd > 0);
+  assert.ok(Math.abs(g.mean! - 13.85 / 3) < 1e-9);
+  assert.ok(g.sd! > 0);
   assert.equal(gradeStats(createModule()).best, null);
 });
 
@@ -61,17 +62,17 @@ test('required exam grade', () => {
 });
 
 test('linear regression', () => {
-  const r = linearRegression([{ x: 1, y: 4 }, { x: 2, y: 5 }, { x: 3, y: 6 }]);
+  const r = linearRegression([{ x: 1, y: 4 }, { x: 2, y: 5 }, { x: 3, y: 6 }])!;
   assert.ok(Math.abs(r.slope - 1) < 1e-9);
   assert.ok(Math.abs(r.predict(4) - 7) < 1e-9);
-  assert.equal(linearRegression([{ x: 1, y: 5 }]).predict(9), 5);
+  assert.equal(linearRegression([{ x: 1, y: 5 }])!.predict(9), 5);
   assert.equal(linearRegression([]), null);
 });
 
 test('Vornote projection with open assessments', () => {
   const r = createRow({ type: 'grade', cells: { 2: 4, 4: 5 }, activeWeeks: [2, 4, 6, 8] });
   const m = createModule({ rows: [r], vornote: { kind: 'average', rowId: r.id } });
-  const p = projectVornote(m);
+  const p = projectVornote(m)!;
   assert.equal(p.open.length, 2);
   assert.equal(p.current, 4.5);
   assert.equal(p.expected, 4.5);
@@ -81,11 +82,11 @@ test('Vornote projection with open assessments', () => {
 });
 
 test('projection without open assessments or without grade rule', () => {
-  const p = projectVornote(mod('DB'));
+  const p = projectVornote(mod('DB'))!;
   assert.equal(p.open.length, 0);
   assert.equal(p.min, 4.62);
   assert.equal(projectVornote(mod('ADS')), null);
-  assert.equal(projectVornote(createModule({ vornote: { kind: 'average', rowId: 'x' } })).current, null);
+  assert.equal(projectVornote(createModule({ vornote: { kind: 'average', rowId: 'x' } }))!.current, null);
 });
 
 test('semester forecast range', () => {
@@ -93,6 +94,6 @@ test('semester forecast range', () => {
   assert.deepEqual(f.excluded, ['AE']);
   assert.equal(f.assumedWeight, true);
   assert.equal(f.weighted, false);
-  assert.ok(f.min <= f.expected && f.expected <= f.max);
+  assert.ok(f.min! <= f.expected! && f.expected! <= f.max!);
   assert.equal(semesterForecast([]).expected, null);
 });
