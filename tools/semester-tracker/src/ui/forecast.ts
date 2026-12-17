@@ -1,21 +1,23 @@
 // Forecast view. Everything here is an estimate and labelled as such.
-import { h } from './dom.js';
-import { rangeBar } from './charts.js';
-import { badge } from './overview.js';
-import { ASSUMED_WEIGHT, fmt } from '../model.js';
-import { computeVornote, parseGrade, roundGrade } from '../grades.js';
-import { TARGETS, openAssessments, projectVornote, requiredExam, semesterForecast } from '../forecast.js';
-import { findRow } from '../ops.js';
+import { h } from './dom.ts';
+import { rangeBar } from './charts.ts';
+import { badge } from './overview.ts';
+import { ASSUMED_WEIGHT, fmt } from '../model.ts';
+import { computeVornote, parseGrade, roundGrade } from '../grades.ts';
+import { TARGETS, openAssessments, projectVornote, requiredExam, semesterForecast } from '../forecast.ts';
+import { findRow } from '../ops.ts';
+import type { RequiredExam } from '../forecast.ts';
+import type { Ctx, Module, WeightedPart } from '../types.ts';
 
-const ui = { custom: null };
+const ui: { custom: number | null } = { custom: null };
 
-function requiredCell(res) {
+function requiredCell(res: RequiredExam): HTMLElement {
   if (res.status === 'safe') return h('span', { class: 'req safe' }, 'schon sicher');
   if (res.status === 'unreachable') return h('span', { class: 'req unreachable' }, 'nicht erreichbar');
   return h('span', { class: 'req num' }, fmt(res.value));
 }
 
-function moduleForecast(ctx, m) {
+function moduleForecast(ctx: Ctx, m: Module): HTMLElement {
   const { weeks } = ctx.sem;
   const { rounding, thresholds } = ctx.settings;
   const noRule = m.vornote.kind === 'none';
@@ -23,7 +25,7 @@ function moduleForecast(ctx, m) {
   const assumed = m.pruefung.gewichtVornote == null && !noRule;
   const w = noRule ? 0 : m.pruefung.gewichtVornote ?? ASSUMED_WEIGHT;
   const proj = projectVornote(m, weeks);
-  const ruleRowWithoutWeeks = proj && !openAssessments(m, weeks).length && [m.vornote.rowId, ...(m.vornote.parts || []).map((p) => p.rowId)].some((id) => id && !findRow(m, id)?.activeWeeks);
+  const ruleRowWithoutWeeks = proj && !openAssessments(m, weeks).length && [m.vornote.rowId, ...(m.vornote.parts || []).map((p: WeightedPart) => p.rowId)].some((id) => id && !findRow(m, id)?.activeWeeks);
 
   const targets = [...TARGETS, ...(ui.custom != null && !TARGETS.includes(ui.custom) ? [ui.custom] : [])];
   const canCompute = noRule || v != null;
@@ -36,7 +38,7 @@ function moduleForecast(ctx, m) {
   const slider = h('input', { type: 'range', min: 1, max: 6, step: 0.1, value: start, 'aria-label': `Prüfungsnote ${m.kuerzel} simulieren` });
   const upd = () => {
     const exam = +slider.value;
-    const raw = noRule ? exam : w * v + (1 - w) * exam;
+    const raw = noRule ? exam : w * v! + (1 - w) * exam;
     const val = roundGrade(raw, rounding);
     outExam.textContent = exam.toFixed(1);
     out.textContent = fmt(val);
@@ -75,7 +77,7 @@ function moduleForecast(ctx, m) {
       : h('p', { class: 'muted small' }, 'Vornote fehlt noch: Regel oder Noten erfassen, dann wird gerechnet.'));
 }
 
-export function renderForecast(ctx) {
+export function renderForecast(ctx: Ctx): HTMLElement {
   const { sem, settings } = ctx;
   const mods = sem.modules.filter((m) => !m.archived);
   const f = semesterForecast(mods, { weeks: sem.weeks, rounding: settings.rounding });
