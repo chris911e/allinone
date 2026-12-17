@@ -4,29 +4,35 @@ Ruhiger Semester-Tracker für die ZHAW (oder jede Schule mit Notenskala 1–6) a
 Ersatz für den alten Excel-Tracker. Pro Modul gibt es ein Wochenraster mit eigenen
 Zeilen, dazu Vornoten, Statistiken und Prognosen. Alles läuft im Browser: Die Daten
 bleiben in `localStorage`, die App funktioniert offline und ist als PWA installierbar.
+Optional synchronisiert sie über einen eigenen Server zwischen Geräten (siehe unten).
 
-Vanilla HTML/CSS/JS (ES-Module), keine Abhängigkeiten, kein Build-Schritt.
-SheetJS wird nur für den Excel-Import nachgeladen (CDN).
+TypeScript, mit `tsc` zu ES-Modulen für den Browser kompiliert (`dist/`). Kein Bundler,
+keine Laufzeit-Abhängigkeiten. SheetJS wird nur für den Excel-Import nachgeladen (CDN).
 
 ## Start
 
 ```sh
 cd tools/semester-tracker
-npm start          # http://localhost:5173/
-npm test           # Unit-Tests (node:test)
-npm run size       # ausgelieferte Grösse (roh / gzip)
+npm install        # einmalig: TypeScript
+npm start          # kompiliert laufend (tsc --watch) und startet http://localhost:5173/
+npm run typecheck  # Typprüfung
+npm test           # Unit-Tests (node:test, laufen direkt auf den .ts-Dateien)
+npm run build      # src/*.ts → dist/*.js
+npm run size       # ausgelieferte Grösse (roh / gzip), nach dem Build
 ```
 
-Node ≥ 20 genügt, `npm install` ist nicht nötig. Jeder andere statische Server
-funktioniert auch (z. B. `python3 -m http.server`). Direkt per `file://` öffnen geht
-nicht, weil Browser ES-Module dort blockieren.
+Node ≥ 22.18 (führt TypeScript-Tests und -Skripte direkt aus). Für `npm test` ist
+`npm install` nicht nötig. Nach `npm run build` funktioniert auch jeder andere statische
+Server (z. B. `python3 -m http.server`). Direkt per `file://` öffnen geht nicht, weil
+Browser ES-Module dort blockieren.
 
 ## Build & Deploy
 
-Es gibt keinen Build. Der Ordner ist die fertige Seite.
+`npm run build` kompiliert `src/` nach `dist/` (nur die Typen fallen weg, sonst bleibt der
+Code gleich). `dist/` ist nicht im Git, sondern wird beim Deploy gebaut.
 
-GitHub Pages: Der Workflow `.github/workflows/pages.yml` im Repo-Root lässt die Tests
-laufen und veröffentlicht `tools/` bei jedem Push auf `main`. Einmalig unter
+GitHub Pages: Der Workflow `.github/workflows/pages.yml` im Repo-Root prüft die Typen,
+lässt die Tests laufen, baut und veröffentlicht `tools/` bei jedem Push auf `main`. Einmalig unter
 **Settings → Pages → Source** die Option **GitHub Actions** wählen. Danach liegt die App unter
 `https://<user>.github.io/<repo>/semester-tracker/`.
 
@@ -61,9 +67,23 @@ als Offline-Fallback.
   Die Hochrechnung füllt sie mit dem bisherigen Schnitt, einem linearen Trend oder
   dem Minimum/Maximum (1/6). Ohne Gewichtung wird 30/70 angenommen und so angezeigt.
 
-In den Startdaten sind bei GED-Kurztest und -Labor die geraden Wochen und bei DB/HM1
-„Bewertet“ die Bewertungswochen als aktive Wochen gesetzt. Die Einträge selbst
-entsprechen dem Excel.
+## Erster Start
+
+Die App startet leer: ein Semester ohne Module, benannt und datiert nach dem laufenden
+ZHAW-Semester (HS ab Kalenderwoche 38, FS ab KW 8; anpassbar unter Einstellungen). Module legst
+du über „Erstes Modul anlegen“ an, oder du importierst deinen alten Excel-Tracker bzw. ein
+JSON-Backup (Einstellungen → Daten). „Alles löschen und neu anfangen“ setzt jederzeit auf
+diesen leeren Stand zurück (mit Rückfrage und Rückgängig).
+
+## Sync zwischen Geräten (optional)
+
+Im Ordner `server/` liegt ein kleiner Server (PostgreSQL + Python-API, per Docker Compose).
+Einrichten: siehe [`server/README.md`](server/README.md). In der App unter **Einstellungen →
+Server-Sync** URL und Token eintragen. Danach wird jede Änderung nach etwa einer Sekunde
+übertragen; offline wird lokal weitergespeichert und später nachgeholt. Der Punkt oben rechts
+zeigt den Status (grün = synchronisiert, Klick = jetzt synchronisieren). Haben zwei Geräte
+gleichzeitig geändert, fragt die App, welcher Stand gelten soll; nichts wird stillschweigend
+überschrieben.
 
 ## Struktur
 
@@ -71,18 +91,23 @@ entsprechen dem Excel.
 index.html, manifest.webmanifest, sw.js, icons/
 styles/tokens.css   Farben (hell/dunkel), Radien, Schatten
 styles/app.css      Komponenten
-src/model.js        Konstanten, Fabriken, Semesterwoche, Ampel
-src/grades.js       Noten: parse, Rundung, Vornote-Regeln, Endnote, Schnitt   (rein)
-src/stats.js        Quoten, Wochenverlauf, Streak, Rückstand, Notenstatistik (rein)
-src/forecast.js     benötigte Prüfungsnote, Regression, Hochrechnungen      (rein)
-src/ops.js          Zeilen-/Modul-/Semester-Operationen, Vorlagen
-src/migrate.js      schemaVersion-Migrationen + Bereinigung von Importen
-src/store.js        localStorage, Undo, Abos
-src/io.js           JSON, CSV, Excel-Parser (SheetJS lazy)
-src/seed.js         Startdaten HS26
+src/types.ts        Typen (State, Semester, Module, Row, VornoteRule …)
+src/model.ts        Konstanten, Fabriken, Semesterwoche, Ampel
+src/grades.ts       Noten: parse, Rundung, Vornote-Regeln, Endnote, Schnitt   (rein)
+src/stats.ts        Quoten, Wochenverlauf, Streak, Rückstand, Notenstatistik (rein)
+src/forecast.ts     benötigte Prüfungsnote, Regression, Hochrechnungen      (rein)
+src/ops.ts          Zeilen-/Modul-/Semester-Operationen, Vorlagen
+src/migrate.ts      schemaVersion-Migrationen + Bereinigung von Importen
+src/store.ts        localStorage, Undo, Abos
+src/sync.ts         Server-Sync (Versionen, Konflikte, offline nachholen)
+src/io.ts           JSON, CSV, Excel-Parser (SheetJS lazy)
+src/seed.ts         leerer Startzustand (aktuelles Semester ohne Module)
 src/ui/*            Ansichten, Dialoge, Menüs, SVG-Diagramme, Toasts
-test/*.test.js      node:test
-scripts/            Dev-Server, Grössenmessung, Icon-Generator
+test/*.test.ts      node:test
+test/fixtures/      Beispieldaten für die Tests (der alte Excel-Tracker HS26)
+scripts/            Dev-Server (+ tsc --watch), Grössenmessung, Icon-Generator
+dist/               Build-Ausgabe (nicht im Git)
+server/             optionaler Sync-Server (Python/uv, PostgreSQL, Docker Compose)
 ```
 
 ## Datenformat
@@ -91,8 +116,8 @@ scripts/            Dev-Server, Grössenmessung, Icon-Generator
 { schemaVersion, activeSemesterId, settings, semesters: Semester[], templates: Template[] }
 ```
 
-`Semester`, `Module`, `Row` und `VornoteRule` sind wie in der Spezifikation aufgebaut.
+`Semester`, `Module`, `Row` und `VornoteRule` sind in `src/types.ts` definiert.
 Zusätzlich gibt es `archived` am Semester und `collapsed` am Modul. Bei einer
-Schemaänderung kommt in `src/migrate.js` ein neuer Schritt `MIGRATIONS[n]` dazu, und
+Schemaänderung kommt in `src/migrate.ts` ein neuer Schritt `MIGRATIONS[n]` dazu, und
 `SCHEMA_VERSION` wird erhöht. Importe und gespeicherte Daten laufen immer durch
 `migrate()` und `sanitize()`.
