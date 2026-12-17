@@ -20,13 +20,15 @@ Current tools:
 
 | Tool | Notes |
 | ---- | ----- |
-| `tools/semester-tracker` | Offline PWA for tracking a ZHAW semester. Has its own `CLAUDE.md`: read it before touching that folder. |
+| `tools/semester-tracker` | Offline PWA for tracking a ZHAW semester. TypeScript (built to `dist/` by `tsc`). Optional sync server in `server/` (Python/uv, FastAPI, PostgreSQL, Docker Compose; CI job `api`, excluded from Pages). Has its own `CLAUDE.md`: read it before touching that folder. |
 
 ## Rules for every tool
 
-- **Static, no build step.** A tool's folder *is* the deployed site. Vanilla HTML/CSS/JS
+- **Static, no build step by default.** A tool's folder *is* the deployed site. Vanilla HTML/CSS/JS
   (ES modules) served as-is. Don't introduce bundlers, frameworks, TypeScript compilation or
-  `npm install`-required dependencies unless the owner asks for it. If a library is
+  `npm install`-required dependencies unless the owner asks for it. Exception, at the owner's
+  request (2026-12): `semester-tracker` is TypeScript, compiled with plain `tsc` to `dist/`
+  (gitignored, built in CI). Still no bundler and no runtime dependencies. If a library is
   unavoidable, lazy-load it from a CDN only where it's needed (see how semester-tracker
   loads SheetJS).
 - **Self-contained.** A tool must not import from another tool's folder. If something
@@ -35,28 +37,35 @@ Current tools:
 - **Relative URLs only.** Pages serves each tool under `/allinone/<tool>/`, so absolute
   paths like `/src/main.js` break in production. Use `./…` or bare relative paths.
 - **Tests via `node:test`.** If a tool has `scripts.test` in its `package.json`, CI runs
-  `npm test` in that folder and **deploy is blocked if any tool's tests fail**. Keep tests
-  runnable with plain Node ≥ 20 and no dependencies.
+  `npm test` in that folder and **deploy is blocked if any tool's tests fail** (same for
+  `scripts.typecheck`). Keep tests runnable with plain Node and no `npm install`; TypeScript
+  tests run directly via Node's built-in type stripping (Node ≥ 22.18).
 - **Each tool has a short README** (what it does, how to run it). Its language follows the
   tool's UI language (semester-tracker's README is German).
 
 ## Adding a new tool
 
 1. `tools/<name>/index.html` plus whatever it needs. Prefer copying the semester-tracker
-   pattern: `package.json` with `start` / `test` scripts, a tiny zero-dep `scripts/serve.mjs`,
-   `test/*.test.js`.
+   pattern: `package.json` with `start` / `test` scripts, a tiny zero-dep dev server script
+   (`scripts/serve.ts` there), `test/*.test.*`. For a plain-JS tool, drop the TypeScript parts.
 2. Add `tools/<name>/README.md`.
 3. Add a row to the **Tools** table in the root `README.md` (status: working / wip / abandoned)
    and to the table above.
-4. Nothing to change in CI: `pages.yml` picks up any `tools/*/package.json` with a test script
-   and publishes the whole `tools/` folder.
+4. Nothing to change in CI: `pages.yml` picks up any `tools/*/package.json`; it runs `npm ci` if
+   there's a `package-lock.json`, then the `typecheck` / `test` scripts if present, runs the `build`
+   script (if any) before deploying, and publishes the whole `tools/` folder.
 
 ## CI / deploy (`.github/workflows/pages.yml`)
 
 - Triggers on push to `main` touching `tools/**` or the workflow itself, plus manual dispatch.
-- Job `test`: Node 22, loops over `tools/*/package.json`, runs `npm test` where a test script exists.
-- Job `deploy`: uploads `tools/` as the Pages artifact (so tests/scripts get published too,
-  which is harmless). There is **no index page at the Pages root**; each tool is reached by
+- Job `test`: Node 24, loops over `tools/*/package.json`: `npm ci` (if lockfile), then
+  `npm run typecheck` and `npm test` where those scripts exist.
+- Job `api`: for every `tools/*/server/pyproject.toml` (uv projects): `uv sync --locked`, ruff, mypy,
+  pytest against a PostgreSQL 18 service container (`TEST_PG_ADMIN_URL`). Also blocks deploy.
+- Job `deploy`: runs `npm ci && npm run build` for tools with a `build` script (then deletes
+  `node_modules`), and uploads `tools/` as the Pages artifact (so sources/tests/scripts get
+  published too, which is harmless). `tools/*/server` folders are deleted before the upload, so
+  server code never lands on Pages. There is **no index page at the Pages root**; each tool is reached by
   its own path. Add a `tools/index.html` if a landing page is ever wanted.
 - One-time repo setting needed: Settings → Pages → Source: GitHub Actions.
 
