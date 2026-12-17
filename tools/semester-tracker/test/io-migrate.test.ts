@@ -1,19 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seedState } from '../src/seed.js';
-import { migrate } from '../src/migrate.js';
-import { detectWeeks, exportJSON, importJSON, parseTrackerRows, toCSV } from '../src/io.js';
-import { createStore, STORAGE_KEY } from '../src/store.js';
-import { computeVornote } from '../src/grades.js';
-import { SCHEMA_VERSION } from '../src/model.js';
+import { sampleState } from './fixtures/sample.ts';
+import { currentSemester, freshState, mondayOfIsoWeek } from '../src/seed.ts';
+import { migrate } from '../src/migrate.ts';
+import { detectWeeks, exportJSON, importJSON, parseTrackerRows, toCSV } from '../src/io.ts';
+import { createStore, STORAGE_KEY } from '../src/store.ts';
+import { computeVornote } from '../src/grades.ts';
+import { SCHEMA_VERSION } from '../src/model.ts';
 
-const memory = (init = {}) => {
+const memory = (init: Record<string, string> = {}) => {
   const m = new Map(Object.entries(init));
-  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), map: m };
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => m.set(k, v), map: m };
 };
 
 test('JSON round trip keeps everything', () => {
-  const s = seedState();
+  const s = sampleState();
   const back = importJSON(exportJSON(s));
   assert.deepEqual(back, s);
 });
@@ -41,21 +42,21 @@ test('migrate rejects newer schema and non-objects', () => {
 
 test('store seeds, persists, undoes and survives broken storage', () => {
   const storage = memory();
-  const store = createStore({ storage, seed: seedState });
+  const store = createStore({ storage, seed: sampleState });
   assert.equal(store.get().semesters[0].modules.length, 6);
   store.commit((s) => { s.semesters[0].modules.pop(); }, { undoable: true });
-  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).semesters[0].modules.length, 5);
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)!).semesters[0].modules.length, 5);
   store.undo();
   assert.equal(store.get().semesters[0].modules.length, 6);
 
   const broken = memory({ [STORAGE_KEY]: '{not json' });
-  const s2 = createStore({ storage: broken, seed: seedState });
+  const s2 = createStore({ storage: broken, seed: sampleState });
   assert.equal(s2.get().semesters.length, 1);
   assert.equal(broken.getItem(`${STORAGE_KEY}:broken`), '{not json');
 });
 
 test('CSV export has one block per module', () => {
-  const csv = toCSV(seedState().semesters[0]);
+  const csv = toCSV(sampleState().semesters[0]);
   assert.ok(csv.startsWith('﻿GED;W1;'));
   assert.ok(csv.includes('Kurztest;;6;;6;;5,375'));
   assert.ok(csv.includes('Bewertet;;;;4;;;4,21'));
@@ -85,4 +86,27 @@ test('Excel layout parser detects modules, grade and check rows', () => {
   assert.equal(detectWeeks(aoa), 14);
   assert.equal(detectWeeks([]), 14);
   assert.equal(detectWeeks([[null, 'Modul', 'W1', 'W2', 'W3', 'Vornote']]), 3);
+});
+
+test('a fresh start is one empty semester that passes migrate() unchanged', () => {
+  const s = freshState(new Date(2026, 11, 17));
+  assert.equal(s.semesters.length, 1);
+  assert.equal(s.semesters[0].modules.length, 0);
+  assert.equal(s.templates.length, 0);
+  assert.equal(s.activeSemesterId, s.semesters[0].id);
+  assert.deepEqual(migrate(structuredClone(s)), s);
+  const store = createStore({ storage: memory(), seed: freshState });
+  assert.equal(store.get().semesters[0].modules.length, 0);
+});
+
+test('fresh semester is named and dated after the current ZHAW semester', () => {
+  assert.equal(mondayOfIsoWeek(2026, 38), '2026-09-14'); // HS26 in the old Excel
+  assert.equal(mondayOfIsoWeek(2027, 8), '2027-02-22');
+  assert.equal(mondayOfIsoWeek(2021, 1), '2021-01-04');
+  assert.equal(mondayOfIsoWeek(2026, 1), '2025-12-29'); // ISO week 1 can start in December
+  assert.deepEqual(currentSemester(new Date(2026, 11, 17)), { name: 'HS26', startDate: '2026-09-14' });
+  assert.deepEqual(currentSemester(new Date(2027, 0, 10)), { name: 'HS26', startDate: '2026-09-14' }); // January: HS still running
+  assert.deepEqual(currentSemester(new Date(2027, 2, 1)), { name: 'FS27', startDate: '2027-02-22' });
+  assert.deepEqual(currentSemester(new Date(2027, 6, 31)), { name: 'FS27', startDate: '2027-02-22' });
+  assert.deepEqual(currentSemester(new Date(2027, 7, 1)), { name: 'HS27', startDate: '2027-09-20' });
 });
