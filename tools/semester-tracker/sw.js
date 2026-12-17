@@ -1,12 +1,13 @@
 // Offline support: network first (always fresh when online), cache as fallback.
-const CACHE = 'semester-tracker-v1';
+const CACHE = 'semester-tracker-v4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './styles/tokens.css', './styles/app.css',
-  './src/main.js', './src/model.js', './src/grades.js', './src/stats.js', './src/forecast.js', './src/ops.js',
-  './src/migrate.js', './src/store.js', './src/io.js', './src/seed.js',
-  './src/ui/dom.js', './src/ui/toast.js', './src/ui/charts.js', './src/ui/dialogs.js', './src/ui/overview.js',
-  './src/ui/stats.js', './src/ui/forecast.js', './src/ui/settings.js',
+  // Compiled from src/*.ts by `npm run build` (tsc). dist/types.js is empty and never requested.
+  './dist/main.js', './dist/model.js', './dist/grades.js', './dist/stats.js', './dist/forecast.js', './dist/ops.js',
+  './dist/migrate.js', './dist/store.js', './dist/io.js', './dist/seed.js', './dist/sync.js',
+  './dist/ui/dom.js', './dist/ui/toast.js', './dist/ui/charts.js', './dist/ui/dialogs.js', './dist/ui/overview.js',
+  './dist/ui/stats.js', './dist/ui/forecast.js', './dist/ui/settings.js',
 ];
 
 self.addEventListener('install', (e) => {
@@ -24,6 +25,7 @@ self.addEventListener('fetch', (e) => {
   const sameOrigin = url.origin === self.location.origin;
   const sheetjs = url.hostname === 'cdn.sheetjs.com';
   if (!sameOrigin && !sheetjs) return;
+  if (sameOrigin && url.pathname.includes('/api/')) return; // sync API behind the same host: never cache
   e.respondWith(
     fetch(req)
       .then((res) => {
