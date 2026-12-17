@@ -1,0 +1,10 @@
+{
+  // Type-check only: tests and scripts, which Node runs directly (built-in type stripping).
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": ["test", "scripts", "src/**/*.d.ts"]
+}
