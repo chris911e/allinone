@@ -30,6 +30,12 @@ a { color: var(--sage-strong); }
 .brand-mark { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, var(--sage), var(--sand)); }
 .brand-name { font-weight: 600; }
 .sem-select { font-weight: 500; }
+.sync-dot span { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); transition: background var(--t); }
+.sync-dot[data-sync-status="synced"] span { background: var(--sage); }
+.sync-dot[data-sync-status="syncing"] span { background: var(--sand); }
+.sync-dot[data-sync-status="offline"] span { background: transparent; box-shadow: inset 0 0 0 2px var(--muted); }
+.sync-dot[data-sync-status="conflict"] span, .sync-dot[data-sync-status="error"] span, .sync-dot[data-sync-status="unauthorized"] span { background: var(--terra); }
+.sync-submit { align-self: end; }
 .tabs { display: flex; gap: 0.25rem; margin-left: auto; background: var(--surface-2); padding: 0.25rem; border-radius: 999px; }
 .tab { padding: 0.35rem 0.9rem; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: background var(--t), color var(--t); }
 .tab:hover { color: var(--text); }
@@ -206,7 +212,8 @@ tr.drop-after th, tr.drop-after td { box-shadow: inset 0 -2px 0 var(--sage); }
 .dialog form { padding: 1.25rem 1.4rem; }
 .dialog h2 { margin-bottom: 0.75rem; }
 .dialog-body { display: flex; flex-direction: column; gap: 0.9rem; max-height: 70vh; overflow: auto; padding: 2px; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.1rem; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 1.1rem; }
+.dialog-actions .btn { white-space: nowrap; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; }
 .field-label { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
 .field-hint { color: var(--muted); }
