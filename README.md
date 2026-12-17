@@ -8,7 +8,7 @@ itch, and it stays as long as it's useful.
 
 | Tool | What it does | Status |
 | ---- | ------------ | ------ |
-| [`semester-tracker`](tools/semester-tracker) | Cozy semester tracker: weekly grid per module, Vornote/final grades, stats and forecasts. Offline PWA, data in localStorage | working |
+| [`semester-tracker`](tools/semester-tracker) | Cozy semester tracker: weekly grid per module, Vornote/final grades, stats and forecasts. Offline PWA, data in localStorage, optional sync via a self-hosted FastAPI + PostgreSQL server (`server/`, Docker Compose) | working |
 
 
 <!-- Add a row per tool, e.g.:
@@ -23,9 +23,11 @@ folder instead of being copy-pasted around.
 
 ## Building and deploying
 
-Tools are static pages without a build step. On every push to `main` that touches
-`tools/`, [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs each
-tool's `npm test` (if it has one) and publishes the `tools/` folder to GitHub Pages,
+Tools are static pages. Most have no build step; a tool with a `build` script
+(e.g. `semester-tracker`, which is written in TypeScript) is built in CI. On every push
+to `main` that touches `tools/`, [`.github/workflows/pages.yml`](.github/workflows/pages.yml)
+runs each tool's `npm run typecheck` and `npm test` (where they exist), builds the tools
+that have a `build` script, and publishes the `tools/` folder to GitHub Pages,
 so a tool ends up at `https://<user>.github.io/<repo>/<tool>/`. One-time setup:
 **Settings → Pages → Source: GitHub Actions**.
 
