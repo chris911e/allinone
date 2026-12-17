@@ -5,9 +5,15 @@
   "type": "module",
   "description": "Cozy semester tracker for ZHAW modules: weekly grid, grades, stats, forecasts.",
   "scripts": {
-    "start": "node scripts/serve.mjs",
-    "test": "node --test test/",
-    "size": "node scripts/size.mjs"
+    "start": "node scripts/serve.ts --watch",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
+    "test": "node --test \"test/*.test.ts\"",
+    "size": "node scripts/size.ts"
   },
-  "engines": { "node": ">=20" }
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2"
+  },
+  "engines": { "node": ">=22.18" }
 }
