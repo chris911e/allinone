@@ -1,6 +1,14 @@
 // Pure forecasting. Every result here is an estimate and must be labelled as such in the UI.
-import { ASSUMED_WEIGHT, GRADE_MAX, GRADE_MIN, isRelevant, weekList } from './model.js';
-import { clampGrade, computeVornote, finalGrade, halfStep, isGrade, mean, rowGrades, ruleRowIds, semesterAverage } from './grades.js';
+import { ASSUMED_WEIGHT, GRADE_MAX, GRADE_MIN, isRelevant, weekList } from './model.ts';
+import { clampGrade, computeVornote, finalGrade, halfStep, isGrade, mean, rowGrades, ruleRowIds, semesterAverage } from './grades.ts';
+import type { Module, Rounding, Row } from './types.ts';
+
+export type RequiredExam = { status: 'needed' | 'safe' | 'unreachable'; value: number | null };
+export interface Regression { slope: number; intercept: number; predict: (x: number) => number }
+export interface OpenAssessment { rowId: string; week: number }
+export interface Projection { current: number | null; open: OpenAssessment[]; expected: number | null; trend: number | null; min: number | null; max: number | null }
+export interface ForecastItem { kuerzel: string; ects: number | null; expected: number; min: number; max: number }
+export interface SemesterForecast { items: ForecastItem[]; excluded: string[]; assumedWeight: boolean; weighted: boolean; expected: number | null; min: number | null; max: number | null }
 
 export const TARGETS = [4, 4.5, 5, 5.5, 6];
 
@@ -9,9 +17,9 @@ export const TARGETS = [4, 4.5, 5, 5.5, 6];
  * vornote null = no Vornote rule (exam counts alone).
  * status: 'needed' | 'safe' (any grade ≥ 1 suffices) | 'unreachable' (> 6 needed)
  */
-export function requiredExam({ vornote, weight, target, rounding = 'none' }) {
+export function requiredExam({ vornote, weight, target, rounding = 'none' }: { vornote: number | null; weight: number; target: number; rounding?: Rounding }): RequiredExam {
   const threshold = target - halfStep(rounding);
-  let needed;
+  let needed: number;
   if (vornote == null) needed = threshold;
   else if (weight >= 1) return { status: vornote >= threshold ? 'safe' : 'unreachable', value: null };
   else needed = (threshold - weight * vornote) / (1 - weight);
@@ -22,11 +30,11 @@ export function requiredExam({ vornote, weight, target, rounding = 'none' }) {
 }
 
 /** Least squares fit over [{x, y}]. One point gives a flat line. */
-export function linearRegression(points) {
+export function linearRegression(points: { x: number; y: number }[]): Regression | null {
   const n = points.length;
   if (!n) return null;
-  const mx = mean(points.map((p) => p.x));
-  const my = mean(points.map((p) => p.y));
+  const mx = mean(points.map((p) => p.x))!;
+  const my = mean(points.map((p) => p.y))!;
   let sxy = 0;
   let sxx = 0;
   for (const p of points) {
@@ -38,8 +46,8 @@ export function linearRegression(points) {
 }
 
 /** Open assessments: empty cells of rule rows in weeks declared via activeWeeks. */
-export function openAssessments(module, weeks = 14) {
-  const out = [];
+export function openAssessments(module: Module, weeks = 14): OpenAssessment[] {
+  const out: OpenAssessment[] = [];
   for (const id of ruleRowIds(module?.vornote)) {
     const row = (module.rows || []).find((r) => r.id === id && r.type === 'grade');
     if (!row || !row.activeWeeks?.length) continue;
@@ -50,7 +58,7 @@ export function openAssessments(module, weeks = 14) {
   return out;
 }
 
-function withFilled(module, open, valueFor) {
+function withFilled(module: Module, open: OpenAssessment[], valueFor: (row: Row, week: number) => number): Module {
   const rows = module.rows.map((r) => {
     const mine = open.filter((o) => o.rowId === r.id);
     if (!mine.length) return r;
@@ -66,24 +74,24 @@ function withFilled(module, open, valueFor) {
  * Returns { current, open, expected (current average), trend (linear), min, max } or null
  * when the rule does not depend on grade rows.
  */
-export function projectVornote(module, weeks = 14) {
+export function projectVornote(module: Module, weeks = 14): Projection | null {
   const kind = module?.vornote?.kind;
   if (kind !== 'average' && kind !== 'bonus' && kind !== 'weighted') return null;
   const current = computeVornote(module, weeks);
   const open = openAssessments(module, weeks);
   if (!open.length) return { current, open, expected: current, trend: current, min: current, max: current };
-  const fits = new Map();
+  const fits = new Map<string, { avg: number | null; reg: Regression | null }>();
   for (const r of module.rows) {
     const pts = rowGrades(r, weeks).map((g) => ({ x: g.week, y: g.value }));
     fits.set(r.id, { avg: mean(pts.map((p) => p.y)), reg: linearRegression(pts) });
   }
-  const hasData = open.every((o) => fits.get(o.rowId).avg != null);
-  const calc = (fn) => computeVornote(withFilled(module, open, fn), weeks);
+  const hasData = open.every((o) => fits.get(o.rowId)!.avg != null);
+  const calc = (fn: (row: Row, week: number) => number) => computeVornote(withFilled(module, open, fn), weeks);
   return {
     current,
     open,
-    expected: hasData ? calc((r) => fits.get(r.id).avg) : null,
-    trend: hasData ? calc((r, w) => clampGrade(fits.get(r.id).reg.predict(w))) : null,
+    expected: hasData ? calc((r) => fits.get(r.id)!.avg!) : null,
+    trend: hasData ? calc((r, w) => clampGrade(fits.get(r.id)!.reg!.predict(w))) : null,
     min: calc(() => GRADE_MIN),
     max: calc(() => GRADE_MAX),
   };
@@ -95,9 +103,9 @@ export function projectVornote(module, weeks = 14) {
  *  - otherwise: exam assumed ≈ expected Vornote, range from the Vornote band and exam ±0.5
  * Modules without Vornote and without exam are excluded.
  */
-export function semesterForecast(modules, { weeks = 14, rounding = 'none', examSpread = 0.5 } = {}) {
-  const items = [];
-  const excluded = [];
+export function semesterForecast(modules: Module[], { weeks = 14, rounding = 'none', examSpread = 0.5 }: { weeks?: number; rounding?: Rounding; examSpread?: number } = {}): SemesterForecast {
+  const items: ForecastItem[] = [];
+  const excluded: string[] = [];
   let assumedWeight = false;
   for (const m of modules) {
     const fin = finalGrade(m, { weeks, rounding });
@@ -116,7 +124,7 @@ export function semesterForecast(modules, { weeks = 14, rounding = 'none', examS
     const eHi = clampGrade(vExp + examSpread);
     items.push({ kuerzel: m.kuerzel, ects: m.ects, expected: vExp, min: w * vMin + (1 - w) * eLo, max: w * vMax + (1 - w) * eHi });
   }
-  const avg = (key) => semesterAverage(items.map((i) => ({ grade: i[key], ects: i.ects })));
+  const avg = (key: 'expected' | 'min' | 'max') => semesterAverage(items.map((i) => ({ grade: i[key], ects: i.ects })));
   const e = avg('expected');
   return { items, excluded, assumedWeight, weighted: e.weighted, expected: e.value, min: avg('min').value, max: avg('max').value };
 }
