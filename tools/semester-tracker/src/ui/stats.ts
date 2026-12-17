@@ -1,16 +1,18 @@
 // Statistics view.
-import { h } from './dom.js';
-import { pctBar, sparkline, weekBars } from './charts.js';
-import { fmt, pct } from '../model.js';
-import { backlog, gradeStats, labelCompletion, moduleCompletion, streak, weeklyTotals } from '../stats.js';
+import { h } from './dom.ts';
+import { pctBar, sparkline, weekBars } from './charts.ts';
+import { fmt, pct } from '../model.ts';
+import { backlog, gradeStats, labelCompletion, moduleCompletion, streak, weeklyTotals } from '../stats.ts';
+import type { Counts } from '../stats.ts';
+import type { Ctx } from '../types.ts';
 
-const rateRow = (label, c, color, sub) => h('li', { class: 'rate-row' },
+const rateRow = (label: string, c: Counts, color: string | null, sub?: string) => h('li', { class: 'rate-row' },
   h('span', { class: 'rate-label' }, color && h('span', { class: 'mod-dot', style: { '--mod': color }, 'aria-hidden': 'true' }), label, sub && h('small', { class: 'muted' }, sub)),
   pctBar(c.rate, color),
   h('span', { class: 'rate-value num' }, pct(c.rate)),
   h('small', { class: 'rate-count num muted' }, `${c.done}/${c.done + c.missed}`));
 
-export function renderStats(ctx) {
+export function renderStats(ctx: Ctx): HTMLElement {
   const { sem, cw } = ctx;
   const weeks = sem.weeks;
   const mods = sem.modules.filter((m) => !m.archived);
@@ -20,7 +22,7 @@ export function renderStats(ctx) {
   const st = streak(mods, weeks, cw);
   const back = backlog(mods, weeks, cw);
   const graded = mods.map((m) => ({ m, g: gradeStats(m, weeks) })).filter((x) => x.g.count > 0);
-  const tile = (label, value, sub) => h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, label), h('strong', { class: 'tile-value num' }, value), sub && h('small', { class: 'tile-sub' }, sub));
+  const tile = (label: string, value: string, sub: string) => h('div', { class: 'tile' }, h('span', { class: 'tile-label' }, label), h('strong', { class: 'tile-value num' }, value), sub && h('small', { class: 'tile-sub' }, sub));
 
   return h('div', { class: 'view view-stats' },
     h('section', { class: 'tiles', 'aria-label': 'Kennzahlen' },
