@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 1,
+  "activeSemesterId": "vfzjep3w",
+  "settings": {
+    "rounding": "0.5",
+    "theme": "system",
+    "thresholds": {
+      "good": 5,
+      "ok": 4
+    }
+  },
+  "semesters": [
+    {
+      "id": "vfzjep3w",
+      "name": "HS26",
+      "startDate": "2026-09-14",
+      "weeks": 14,
+      "archived": false,
+      "modules": [
+        {
+          "id": "v8ac1xq9",
+          "kuerzel": "GED",
+          "name": "",
+          "ects": null,
+          "color": "#8A9A7B",
+          "rows": [
+            {
+              "id": "nik60lhu",
+              "label": "Vorlesung",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "ww6tyrmq",
+              "label": "Spick",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "6l30xhzu",
+              "label": "Übungen",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "3": "done",
+                "5": "done",
+                "7": "done",
+                "11": "missed",
+                "12": "done",
+                "13": "done",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "snn9xsk7",
+              "label": "Kurztest",
+              "type": "grade",
+              "cells": {
+                "2": 6,
+                "4": 6,
+                "6": 5.375,
+                "8": 6,
+                "10": 6,
+                "12": 6,
+                "14": 6
+              },
+              "activeWeeks": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ]
+            },
+            {
+              "id": "shlwv66c",
+              "label": "Labor",
+              "type": "check",
+              "cells": {
+                "2": "done",
+                "4": "done",
+                "6": "done",
+                "8": "done",
+                "10": "done",
+                "12": "done",
+                "14": "done"
+              },
+              "activeWeeks": [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12,
+                14
+              ]
+            }
+          ],
+          "vornote": {
+            "kind": "bonus",
+            "rowId": "snn9xsk7",
+            "bonus": 6,
+            "divisor": 2
+          },
+          "pruefung": {
+            "gewichtVornote": null,
+            "note": null
+          },
+          "archived": false,
+          "collapsed": false
+        },
+        {
+          "id": "hv5nz8ac",
+          "kuerzel": "ADS",
+          "name": "",
+          "ects": null,
+          "color": "#C9785D",
+          "rows": [
+            {
+              "id": "4x47c1jc",
+              "label": "Vorlesung",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done",
+                "13": "missed",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "qv9pxeu6",
+              "label": "Abgabe",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done",
+                "13": "done"
+              }
+            },
+            {
+              "id": "yihhelvp",
+              "label": "Praktikum",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "missed",
+                "12": "missed",
+                "13": "missed",
+                "14": "missed"
+              }
+            }
+          ],
+          "vornote": {
+            "kind": "manual",
+            "value": 6
+          },
+          "pruefung": {
+            "gewichtVornote": null,
+            "note": null
+          },
+          "archived": false,
+          "collapsed": false
+        },
+        {
+          "id": "iq1zstdl",
+          "kuerzel": "DB",
+          "name": "",
+          "ects": null,
+          "color": "#C8A97E",
+          "rows": [
+            {
+              "id": "rd63i9d5",
+              "label": "Vorlesung",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "missed",
+                "13": "missed",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "u226lmo4",
+              "label": "Spick",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "missed",
+                "13": "missed",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "1hdo0rce",
+              "label": "Praktikum",
+              "type": "check",
+              "cells": {
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done",
+                "13": "missed",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "17gp8c9e",
+              "label": "Bewertet",
+              "type": "grade",
+              "cells": {
+                "4": 4,
+                "7": 4.21,
+                "12": 5.64
+              },
+              "activeWeeks": [
+                4,
+                7,
+                12
+              ]
+            }
+          ],
+          "vornote": {
+            "kind": "average",
+            "rowId": "17gp8c9e"
+          },
+          "pruefung": {
+            "gewichtVornote": 0.3,
+            "note": 5.5
+          },
+          "archived": false,
+          "collapsed": false
+        },
+        {
+          "id": "8i2ts9q1",
+          "kuerzel": "HM1",
+          "name": "",
+          "ects": 4,
+          "color": "#7D8FA3",
+          "rows": [
+            {
+              "id": "7vco1fp5",
+              "label": "Vorlesung",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done",
+                "13": "missed",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "cdgx0z4l",
+              "label": "Spick",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done",
+                "13": "missed",
+                "14": "missed"
+              }
+            },
+            {
+              "id": "ob98nxu6",
+              "label": "Praktikum",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "done"
+              }
+            },
+            {
+              "id": "0ozjtivj",
+              "label": "Bewertet",
+              "type": "grade",
+              "cells": {
+                "5": 6,
+                "9": 6,
+                "12": 6
+              },
+              "activeWeeks": [
+                5,
+                9,
+                12
+              ]
+            }
+          ],
+          "vornote": {
+            "kind": "weighted",
+            "parts": [
+              {
+                "rowId": "0ozjtivj",
+                "weight": 2
+              }
+            ]
+          },
+          "pruefung": {
+            "gewichtVornote": null,
+            "note": null
+          },
+          "archived": false,
+          "collapsed": false
+        },
+        {
+          "id": "49u2dro4",
+          "kuerzel": "STS",
+          "name": "",
+          "ects": null,
+          "color": "#A3876A",
+          "rows": [
+            {
+              "id": "o297i2f0",
+              "label": "Vorlesung",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "missed",
+                "13": "missed"
+              }
+            },
+            {
+              "id": "t1qeawlb",
+              "label": "Spick",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "missed",
+                "13": "missed"
+              }
+            },
+            {
+              "id": "220bklzk",
+              "label": "Quiz",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "11": "missed",
+                "12": "done",
+                "13": "done"
+              }
+            },
+            {
+              "id": "pnj01v5m",
+              "label": "Praktikum",
+              "type": "check",
+              "cells": {
+                "2": "done",
+                "3": "done",
+                "4": "done",
+                "5": "done",
+                "6": "done",
+                "7": "done",
+                "8": "done",
+                "9": "done",
+                "10": "done",
+                "11": "done",
+                "12": "missed",
+                "13": "missed"
+              }
+            }
+          ],
+          "vornote": {
+            "kind": "manual",
+            "value": 5.71
+          },
+          "pruefung": {
+            "gewichtVornote": null,
+            "note": null
+          },
+          "archived": false,
+          "collapsed": false
+        },
+        {
+          "id": "5o6t8bc4",
+          "kuerzel": "AE",
+          "name": "",
+          "ects": null,
+          "color": "#9C7FA0",
+          "rows": [
+            {
+              "id": "2b75olgg",
+              "label": "Vorlesung",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "6": "missed",
+                "7": "missed",
+                "8": "missed",
+                "10": "missed",
+                "11": "missed",
+                "12": "missed",
+                "13": "missed"
+              }
+            },
+            {
+              "id": "29tqfn7c",
+              "label": "Handout",
+              "type": "check",
+              "cells": {
+                "1": "done",
+                "2": "done",
+                "3": "done",
+                "6": "missed",
+                "7": "missed",
+                "8": "missed",
+                "10": "missed",
+                "11": "missed",
+                "12": "missed",
+                "13": "missed"
+              }
+            },
+            {
+              "id": "1ada672t",
+              "label": "LNW",
+              "type": "check",
+              "cells": {
+                "4": "done",
+                "9": "done"
+              }
+            }
+          ],
+          "vornote": {
+            "kind": "none"
+          },
+          "pruefung": {
+            "gewichtVornote": null,
+            "note": null
+          },
+          "archived": false,
+          "collapsed": false
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "t2r41sak",
+      "name": "GED-Vorlage",
+      "rows": [
+        {
+          "label": "Vorlesung",
+          "type": "check"
+        },
+        {
+          "label": "Spick",
+          "type": "check"
+        },
+        {
+          "label": "Übungen",
+          "type": "check"
+        },
+        {
+          "label": "Kurztest",
+          "type": "grade",
+          "activeWeeks": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ]
+        },
+        {
+          "label": "Labor",
+          "type": "check",
+          "activeWeeks": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ]
+        }
+      ],
+      "vornote": {
+        "kind": "bonus",
+        "bonus": 6,
+        "divisor": 2,
+        "rowIndex": 3
+      },
+      "gewichtVornote": null
+    }
+  ]
+}
