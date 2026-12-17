@@ -1,11 +1,15 @@
 // Pure statistics over modules and their rows.
-import { isRelevant, weekList } from './model.js';
-import { rowGrades, mean } from './grades.js';
+import { isRelevant, weekList } from './model.ts';
+import { rowGrades, mean } from './grades.ts';
+import type { Module, Row } from './types.ts';
 
-const rate = (done, missed) => (done + missed ? done / (done + missed) : null);
+export interface Counts { done: number; missed: number; rate: number | null }
+export interface BacklogItem { moduleId: string; kuerzel: string; color: string; rowId: string; label: string; week: number }
+
+const rate = (done: number, missed: number): number | null => (done + missed ? done / (done + missed) : null);
 
 /** done / missed counts of a check row in relevant weeks. */
-export function rowCounts(row, weeks = 14) {
+export function rowCounts(row: Row | null | undefined, weeks = 14): Counts {
   let done = 0;
   let missed = 0;
   if (row?.type === 'check') {
@@ -20,7 +24,7 @@ export function rowCounts(row, weeks = 14) {
 }
 
 /** Completion of all check rows of a module. rate = done / (done + missed). */
-export function moduleCompletion(module, weeks = 14) {
+export function moduleCompletion(module: Module | null | undefined, weeks = 14): Counts {
   let done = 0;
   let missed = 0;
   for (const r of module?.rows || []) {
@@ -31,11 +35,11 @@ export function moduleCompletion(module, weeks = 14) {
   return { done, missed, rate: rate(done, missed) };
 }
 
-const labelKey = (l) => String(l || '').trim().toLocaleLowerCase('de');
+const labelKey = (l: string | null | undefined): string => String(l || '').trim().toLocaleLowerCase('de');
 
 /** Completion per row label across modules ("Vorlesung 87 %"). Modules without the label do not count. */
-export function labelCompletion(modules, weeks = 14) {
-  const map = new Map();
+export function labelCompletion(modules: Module[], weeks = 14): (Counts & { label: string; modules: number })[] {
+  const map = new Map<string, { label: string; done: number; missed: number; modules: Set<string> }>();
   for (const m of modules) {
     for (const r of m.rows || []) {
       if (r.type !== 'check') continue;
@@ -52,7 +56,7 @@ export function labelCompletion(modules, weeks = 14) {
 }
 
 /** Per week: done / missed totals over all check rows. */
-export function weeklyTotals(modules, weeks = 14) {
+export function weeklyTotals(modules: Module[], weeks = 14): { week: number; done: number; missed: number }[] {
   return weekList(weeks).map((week) => {
     let done = 0;
     let missed = 0;
@@ -71,7 +75,7 @@ export function weeklyTotals(modules, weeks = 14) {
  * Streak of weeks where everything was done (at least one ✓, no ✗).
  * Weeks without any entry are neutral. current = streak ending at the latest week with entries.
  */
-export function streak(modules, weeks = 14, currentWeek = weeks) {
+export function streak(modules: Module[], weeks = 14, currentWeek = weeks): { current: number; best: number } {
   const last = Math.min(Math.max(currentWeek, 0), weeks);
   const totals = weeklyTotals(modules, weeks).slice(0, last);
   let run = 0;
@@ -85,10 +89,10 @@ export function streak(modules, weeks = 14, currentWeek = weeks) {
 }
 
 /** Missed items in the last `span` weeks (up to the current week) to catch up on. */
-export function backlog(modules, weeks = 14, currentWeek = weeks, span = 2) {
+export function backlog(modules: Module[], weeks = 14, currentWeek = weeks, span = 2): BacklogItem[] {
   const to = Math.min(Math.max(currentWeek, 1), weeks);
   const from = Math.max(1, to - span + 1);
-  const out = [];
+  const out: BacklogItem[] = [];
   for (const m of modules) {
     for (const r of m.rows || []) {
       if (r.type !== 'check') continue;
@@ -103,14 +107,14 @@ export function backlog(modules, weeks = 14, currentWeek = weeks, span = 2) {
 }
 
 /** All grades of a module with best, mean and (population) standard deviation. */
-export function gradeStats(module, weeks = 14) {
-  const points = [];
+export function gradeStats(module: Module | null | undefined, weeks = 14): { points: { week: number; value: number; label: string }[]; count: number; best: number | null; mean: number | null; sd: number | null } {
+  const points: { week: number; value: number; label: string }[] = [];
   for (const r of module?.rows || []) {
     for (const g of rowGrades(r, weeks)) points.push({ ...g, label: r.label });
   }
   points.sort((a, b) => a.week - b.week);
   const values = points.map((p) => p.value);
   const avg = mean(values);
-  const sd = values.length ? Math.sqrt(values.reduce((a, v) => a + (v - avg) ** 2, 0) / values.length) : null;
+  const sd = values.length ? Math.sqrt(values.reduce((a, v) => a + (v - avg!) ** 2, 0) / values.length) : null;
   return { points, count: values.length, best: values.length ? Math.max(...values) : null, mean: avg, sd };
 }
