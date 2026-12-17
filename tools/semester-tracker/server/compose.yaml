@@ -1,0 +1,87 @@
+# semester-tracker API + PostgreSQL. Create .env first (variables: see README.md "Start"), then: docker compose up -d --build
+name: semester-tracker
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
+
+services:
+  db:
+    image: postgres:18-alpine
+    <<: *hardening
+    # The entrypoint needs these to chown the data dir and drop to the postgres user.
+    cap_add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID"]
+    environment:
+      POSTGRES_DB: tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      TRACKER_OWNER_PASSWORD: ${TRACKER_OWNER_PASSWORD:?set TRACKER_OWNER_PASSWORD in .env}
+      TRACKER_APP_PASSWORD: ${TRACKER_APP_PASSWORD:?set TRACKER_APP_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tracker"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]  # internal network only: no published port, not reachable from outside
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    <<: *hardening
+    read_only: true
+    command: ["python", "-m", "tracker_api.migrate"]
+    healthcheck: { disable: true }  # one-shot job, the image's HTTP healthcheck does not apply
+    environment:
+      DB_HOST: db
+      DB_NAME: tracker
+      DB_USER: tracker_owner
+      DB_PASSWORD: ${TRACKER_OWNER_PASSWORD:?set TRACKER_OWNER_PASSWORD in .env}
+      DB_SSLMODE: disable  # traffic stays on the internal docker network
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
+    restart: "no"
+
+  api:
+    build: .
+    <<: *hardening
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    environment:
+      DB_HOST: db
+      DB_NAME: tracker
+      DB_USER: tracker_app
+      DB_PASSWORD: ${TRACKER_APP_PASSWORD:?set TRACKER_APP_PASSWORD in .env}
+      DB_SSLMODE: disable
+      API_TOKEN: ${API_TOKEN:?set API_TOKEN in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      HISTORY_KEEP: ${HISTORY_KEEP:-50}
+      # Trust X-Forwarded-For only from this proxy address (uvicorn); see README "Hinter einem Proxy".
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"  # localhost only; put a TLS reverse proxy in front for other devices
+    networks: [backend, frontend]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: { memory: 256m, pids: 128 }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  db-data:
+
+networks:
+  backend:
+    internal: true
+  frontend:
