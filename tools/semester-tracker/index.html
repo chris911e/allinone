@@ -11,15 +11,15 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/app.css">
-  <link rel="modulepreload" href="src/model.js">
-  <link rel="modulepreload" href="src/grades.js">
-  <link rel="modulepreload" href="src/store.js">
-  <link rel="modulepreload" href="src/ui/overview.js">
+  <link rel="modulepreload" href="dist/model.js">
+  <link rel="modulepreload" href="dist/grades.js">
+  <link rel="modulepreload" href="dist/store.js">
+  <link rel="modulepreload" href="dist/ui/overview.js">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { const t = JSON.parse(localStorage.getItem('semester-tracker'))?.settings?.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
   </script>
-  <script type="module" src="src/main.js"></script>
+  <script type="module" src="dist/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
