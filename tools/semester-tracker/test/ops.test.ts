@@ -1,15 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seedSemester } from '../src/seed.js';
-import { addRow, changeRowType, cycleCheck, duplicateRow, duplicateSemester, moduleFromTemplate, moveRow, removeRow, renameRow, saveTemplate, setActiveWeeks } from '../src/ops.js';
-import { computeVornote } from '../src/grades.js';
-import { createModule } from '../src/model.js';
+import { sampleSemester } from './fixtures/sample.ts';
+import { addRow, changeRowType, cycleCheck, duplicateRow, duplicateSemester, moduleFromTemplate, moveRow, removeRow, renameRow, saveTemplate, setActiveWeeks } from '../src/ops.ts';
+import { computeVornote } from '../src/grades.ts';
+import { createModule } from '../src/model.ts';
+import type { Module } from '../src/types.ts';
 
-const mod = (k) => seedSemester().modules.find((m) => m.kuerzel === k);
+const mod = (k: string): Module => sampleSemester().modules.find((m) => m.kuerzel === k)!;
 
 test('removing a row used by the Vornote rule resets the rule to none', () => {
   const m = mod('GED');
-  const kurz = m.rows.find((r) => r.label === 'Kurztest');
+  const kurz = m.rows.find((r) => r.label === 'Kurztest')!;
   const res = removeRow(m, kurz.id);
   assert.equal(res.ruleReset, true);
   assert.deepEqual(m.vornote, { kind: 'none' });
@@ -40,7 +41,7 @@ test('removing a missing row does nothing', () => {
 
 test('changing type clears entries and resets the rule when needed', () => {
   const m = mod('HM1');
-  const bew = m.rows.find((r) => r.type === 'grade');
+  const bew = m.rows.find((r) => r.type === 'grade')!;
   const res = changeRowType(m, bew.id, 'check');
   assert.equal(res.lost, 3);
   assert.equal(res.ruleReset, true);
@@ -65,8 +66,8 @@ test('rename, move, duplicate, active weeks', () => {
   moveRow(m, a.id, 1);
   assert.equal(m.rows[1].id, a.id);
   moveRow(m, a.id, 10);
-  assert.equal(m.rows.at(-1).id, a.id);
-  const copy = duplicateRow(m, b.id);
+  assert.equal(m.rows.at(-1)!.id, a.id);
+  const copy = duplicateRow(m, b.id)!;
   assert.notEqual(copy.id, b.id);
   assert.deepEqual(copy.cells, b.cells);
   setActiveWeeks(m, b.id, [4, 2, 2]);
@@ -86,12 +87,12 @@ test('templates keep structure and rule but no data', () => {
 });
 
 test('duplicate semester without data', () => {
-  const s = seedSemester();
+  const s = sampleSemester();
   const d = duplicateSemester(s, 'FS27');
   assert.equal(d.name, 'FS27');
   assert.equal(d.modules.length, 6);
   assert.notEqual(d.modules[0].id, s.modules[0].id);
   for (const m of d.modules) for (const r of m.rows) assert.deepEqual(r.cells, {});
-  const ads = d.modules.find((m) => m.kuerzel === 'ADS');
+  const ads = d.modules.find((m) => m.kuerzel === 'ADS')!;
   assert.deepEqual(ads.vornote, { kind: 'manual', value: null });
 });
