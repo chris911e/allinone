@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seedSemester } from '../src/seed.js';
-import { computeVornote, finalGrade, parseGrade, roundGrade, round2, semesterAverage, rowGrades } from '../src/grades.js';
-import { createModule, createRow, weekOf, ampel } from '../src/model.js';
+import { sampleSemester } from './fixtures/sample.ts';
+import { computeVornote, finalGrade, parseGrade, roundGrade, round2, semesterAverage, rowGrades } from '../src/grades.ts';
+import { createModule, createRow, weekOf, ampel } from '../src/model.ts';
+import type { Module } from '../src/types.ts';
 
-const mod = (k) => seedSemester().modules.find((m) => m.kuerzel === k);
+const mod = (k: string): Module => sampleSemester().modules.find((m) => m.kuerzel === k)!;
 
 test('GED Vornote = ROUND((avg(Kurztests) + 6) / 2, 2) = 5.96', () => {
   assert.equal(computeVornote(mod('GED')), 5.96);
@@ -15,7 +16,7 @@ test('DB Vornote = avg(4.0, 4.21, 5.64) = 4.62', () => {
 });
 
 test('HM1 Vornote = 6.00', () => {
-  assert.equal(computeVornote(mod('HM1')).toFixed(2), '6.00');
+  assert.equal(computeVornote(mod('HM1'))!.toFixed(2), '6.00');
 });
 
 test('manual and none rules', () => {
@@ -35,7 +36,7 @@ test('weighted rule', () => {
 test('no crash on empty modules, missing rows or dangling rule ids', () => {
   assert.equal(computeVornote(createModule()), null);
   assert.equal(computeVornote(createModule({ vornote: { kind: 'average', rowId: 'nope' } })), null);
-  assert.equal(computeVornote({}), null);
+  assert.equal(computeVornote({} as Module), null);
   const empty = createRow({ type: 'grade' });
   assert.equal(computeVornote(createModule({ rows: [empty], vornote: { kind: 'bonus', rowId: empty.id, bonus: 6, divisor: 2 } })), null);
   assert.deepEqual(rowGrades(undefined), []);
@@ -70,7 +71,7 @@ test('final grade = w * Vornote + (1 - w) * exam', () => {
   const m = mod('DB');
   m.pruefung = { gewichtVornote: 0.3, note: 5 };
   const f = finalGrade(m);
-  assert.ok(Math.abs(f.raw - (0.3 * 4.62 + 0.7 * 5)) < 1e-9);
+  assert.ok(Math.abs(f.raw! - (0.3 * 4.62 + 0.7 * 5)) < 1e-9);
   assert.equal(finalGrade(m, { rounding: '0.5' }).value, 5);
   assert.equal(finalGrade(m, { exam: 4 }).raw, 0.3 * 4.62 + 0.7 * 4);
 });
