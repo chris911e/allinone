@@ -1,26 +1,28 @@
 // Settings & data view.
-import { h } from './dom.js';
-import { toast } from './toast.js';
-import { promptDialog } from './dialogs.js';
-import { createSemester } from '../model.js';
-import { activeSemester } from '../store.js';
-import { duplicateSemester } from '../ops.js';
-import { download, exportJSON, importJSON, readXlsx, toCSV } from '../io.js';
-import { seedState } from '../seed.js';
+import { h } from './dom.ts';
+import { toast } from './toast.ts';
+import { confirmDialog, promptDialog } from './dialogs.ts';
+import { createSemester } from '../model.ts';
+import { activeSemester } from '../store.ts';
+import { duplicateSemester } from '../ops.ts';
+import { download, exportJSON, importJSON, readXlsx, toCSV } from '../io.ts';
+import { freshState } from '../seed.ts';
+import { STATUS_TEXT } from '../sync.ts';
+import type { Ctx, Rounding, Semester, Settings, Theme } from '../types.ts';
 
-const field = (label, input, hint) => h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), input, hint && h('small', { class: 'field-hint' }, hint));
-const slug = (s) => s.replace(/[^\w-]+/g, '_');
+const field = (label: string, input: Node, hint?: string) => h('label', { class: 'field' }, h('span', { class: 'field-label' }, label), input, hint && h('small', { class: 'field-hint' }, hint));
+const slug = (s: string) => s.replace(/[^\w-]+/g, '_');
 
-function fileButton(label, accept, onFile) {
+function fileButton(label: string, accept: string, onFile: (file: File) => void): HTMLElement {
   const input = h('input', { type: 'file', accept, class: 'sr-only', tabindex: '-1', 'aria-hidden': 'true' });
   input.addEventListener('change', () => { const f = input.files?.[0]; if (f) onFile(f); input.value = ''; });
   return h('span', null, input, h('button', { type: 'button', class: 'btn', onClick: () => input.click() }, label));
 }
 
-export function renderSettings(ctx) {
+export function renderSettings(ctx: Ctx): HTMLElement {
   const { store, state, sem, settings } = ctx;
-  const setSem = (fn) => ctx.update(fn);
-  const setSettings = (fn, focus) => store.commit((s) => fn(s.settings), { focus });
+  const setSem = (fn: (sem: Semester) => void) => ctx.update(fn);
+  const setSettings = (fn: (settings: Settings) => void, focus?: string) => store.commit((s) => fn(s.settings), { focus });
 
   const name = h('input', { type: 'text', value: sem.name, 'data-fkey': 'set-name', maxlength: 40 });
   name.addEventListener('change', () => name.value.trim() && setSem((s) => { s.name = name.value.trim(); }));
@@ -30,22 +32,22 @@ export function renderSettings(ctx) {
   weeks.addEventListener('change', () => {
     const n = Math.round(+weeks.value);
     if (n >= 1 && n <= 30) setSem((s) => { s.weeks = n; });
-    else { weeks.value = sem.weeks; toast('Wochen zwischen 1 und 30'); }
+    else { weeks.value = sem.weeks as unknown as string; toast('Wochen zwischen 1 und 30'); }
   });
   const archived = h('input', { type: 'checkbox', checked: sem.archived, 'data-fkey': 'set-arch' });
   archived.addEventListener('change', () => setSem((s) => { s.archived = archived.checked; }));
 
-  const select = (key, options, value, onChange) => {
+  const select = <V extends string>(key: string, options: [V, string][], value: V, onChange: (v: V) => void) => {
     const el = h('select', { 'data-fkey': key }, options.map(([v, l]) => h('option', { value: v, selected: v === value }, l)));
-    el.addEventListener('change', () => onChange(el.value));
+    el.addEventListener('change', () => onChange(el.value as V));
     return el;
   };
-  const threshold = (key, label) => {
+  const threshold = (key: 'good' | 'ok', label: string) => {
     const el = h('input', { type: 'text', inputmode: 'decimal', value: settings.thresholds[key], 'data-fkey': `th-${key}` });
     el.addEventListener('change', () => {
       const n = Number(el.value.replace(',', '.'));
       if (n >= 1 && n <= 6) setSettings((s) => { s.thresholds[key] = n; }, `th-${key}`);
-      else { el.value = settings.thresholds[key]; toast('Schwelle zwischen 1 und 6'); }
+      else { el.value = settings.thresholds[key] as unknown as string; toast('Schwelle zwischen 1 und 6'); }
     });
     return field(label, el);
   };
@@ -71,14 +73,26 @@ export function renderSettings(ctx) {
     toast(`Semester ${sem.name} gelöscht`, { undo: () => store.undo() });
   };
 
-  const importJsonFile = async (file) => {
+  const resetAll = async () => {
+    const ok = await confirmDialog({
+      title: 'Alles löschen?',
+      text: `Alle Semester, Module, Einträge und Vorlagen werden gelöscht${ctx.sync.url ? ', auch auf dem Server (er behält ältere Stände im Verlauf)' : ''}. Tipp: vorher „Export JSON“ als Backup.`,
+      confirmLabel: 'Alles löschen',
+      danger: true,
+    });
+    if (!ok) return;
+    store.replace(freshState());
+    toast('Alles gelöscht, frischer Start', { undo: () => store.undo() });
+  };
+
+  const importJsonFile = async (file: File) => {
     try {
       const next = importJSON(await file.text());
       store.replace(next);
       toast('Daten importiert', { undo: () => store.undo() });
-    } catch (e) { toast('Import fehlgeschlagen', { hint: e.message }); }
+    } catch (e) { toast('Import fehlgeschlagen', { hint: (e as Error).message }); }
   };
-  const importExcel = async (file) => {
+  const importExcel = async (file: File) => {
     toast('Excel wird gelesen …');
     try {
       const { modules, weeks: xlWeeks } = await readXlsx(file);
@@ -90,8 +104,42 @@ export function renderSettings(ctx) {
       }, { undoable: true });
       toast(`${modules.length} ${modules.length === 1 ? 'Modul' : 'Module'} importiert`, { undo: () => store.undo(), hint: 'Als neues Semester angelegt. Bitte Vornote-Regeln prüfen.' });
     } catch (e) {
-      toast('Excel-Import fehlgeschlagen', { hint: e.message.includes('fetch') || e.message.includes('import') ? 'SheetJS konnte nicht geladen werden (offline?).' : e.message });
+      toast('Excel-Import fehlgeschlagen', { hint: (e as Error).message.includes('fetch') || (e as Error).message.includes('import') ? 'SheetJS konnte nicht geladen werden (offline?).' : (e as Error).message });
     }
+  };
+
+  const syncCard = () => {
+    const { sync } = ctx;
+    if (sync.url) {
+      return h('section', { class: 'card' }, h('h2', null, 'Server-Sync'),
+        h('p', { class: 'small' }, 'Verbunden mit ', h('strong', null, sync.url), ' · ', h('span', { 'data-sync-status': sync.status }, STATUS_TEXT[sync.status])),
+        h('p', { class: 'muted small' }, 'Änderungen werden automatisch übertragen. Offline wird lokal weitergespeichert und später synchronisiert.'),
+        h('div', { class: 'btn-row' },
+          h('button', { type: 'button', class: 'btn btn-primary', 'data-fkey': 'sync-now', onClick: () => { void sync.syncNow(); } }, 'Jetzt synchronisieren'),
+          h('button', { type: 'button', class: 'btn btn-ghost danger', 'data-fkey': 'sync-off', onClick: () => { sync.disconnect(); toast('Sync getrennt', { hint: 'Die Daten bleiben in diesem Browser.' }); ctx.rerender({ focus: 'sync-url' }); } }, 'Trennen')));
+    }
+    const url = h('input', { type: 'url', placeholder: 'https://tracker.example.ch', 'data-fkey': 'sync-url', autocomplete: 'off', spellcheck: 'false' });
+    const token = h('input', { type: 'password', 'data-fkey': 'sync-token', autocomplete: 'off' });
+    const submit = h('button', { type: 'submit', class: 'btn btn-primary', 'data-fkey': 'sync-connect' }, 'Verbinden');
+    const form = h('form', { class: 'field-grid' },
+      field('Server-URL', url, 'https://, oder http://localhost zum Testen'),
+      field('Token', token, 'API_TOKEN aus der .env des Servers'),
+      h('div', { class: 'btn-row sync-submit' }, submit));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submit.disabled = true;
+      try {
+        await sync.connect(url.value, token.value);
+        toast('Mit Server verbunden');
+        ctx.rerender({ focus: 'sync-now' });
+      } catch (err) {
+        toast('Verbinden fehlgeschlagen', { hint: (err as Error).message });
+        submit.disabled = false;
+      }
+    });
+    return h('section', { class: 'card' }, h('h2', null, 'Server-Sync'),
+      h('p', { class: 'muted small' }, 'Optional: Daten über einen eigenen Server (Ordner server/) zwischen Geräten synchronisieren. Ohne Server funktioniert alles wie bisher.'),
+      form);
   };
 
   return h('div', { class: 'view view-settings' },
@@ -108,13 +156,15 @@ export function renderSettings(ctx) {
 
     h('section', { class: 'card' }, h('h2', null, 'Darstellung & Rechnen'),
       h('div', { class: 'field-grid' },
-        field('Theme', select('set-theme', [['system', 'Wie System'], ['light', 'Hell'], ['dark', 'Dunkel']], settings.theme, (v) => setSettings((s) => { s.theme = v; }, 'set-theme'))),
-        field('Rundung Endnote', select('set-round', [['none', 'Keine'], ['0.1', 'Auf 0.1'], ['0.5', 'Auf 0.5']], settings.rounding, (v) => setSettings((s) => { s.rounding = v; }, 'set-round')), 'Vornoten werden immer auf 2 Stellen gerundet.'),
+        field('Theme', select('set-theme', [['system', 'Wie System'], ['light', 'Hell'], ['dark', 'Dunkel']] as [Theme, string][], settings.theme, (v) => setSettings((s) => { s.theme = v; }, 'set-theme'))),
+        field('Rundung Endnote', select('set-round', [['none', 'Keine'], ['0.1', 'Auf 0.1'], ['0.5', 'Auf 0.5']] as [Rounding, string][], settings.rounding, (v) => setSettings((s) => { s.rounding = v; }, 'set-round')), 'Vornoten werden immer auf 2 Stellen gerundet.'),
         threshold('good', 'Ampel grün ab'),
         threshold('ok', 'Ampel gelb ab'))),
 
+    syncCard(),
+
     h('section', { class: 'card' }, h('h2', null, 'Daten'),
-      h('p', { class: 'muted small' }, 'Alles bleibt lokal in diesem Browser (localStorage). Exportiere ab und zu ein Backup.'),
+      h('p', { class: 'muted small' }, ctx.sync.url ? 'Die Daten liegen auf dem Server und als Offline-Kopie in diesem Browser.' : 'Alles bleibt lokal in diesem Browser (localStorage). Exportiere ab und zu ein Backup.'),
       h('div', { class: 'btn-row' },
         h('button', { type: 'button', class: 'btn btn-primary', onClick: () => download(`semester-tracker-${new Date().toISOString().slice(0, 10)}.json`, exportJSON(state)) }, 'Export JSON'),
         fileButton('Import JSON', 'application/json,.json', importJsonFile),
@@ -122,7 +172,7 @@ export function renderSettings(ctx) {
         fileButton('Excel-Tracker importieren', '.xlsx,.xls', importExcel)),
       h('p', { class: 'muted small' }, 'Excel-Layout: Modulname in Spalte B, darunter seine Zeilen; W1–W14 in C–P, Vornote in Q. Zahlen werden als Noten erkannt, WAHR/FALSCH als ✓/✗.'),
       h('div', { class: 'btn-row' },
-        h('button', { type: 'button', class: 'btn btn-ghost danger', onClick: () => { store.replace(seedState()); toast('Startdaten geladen', { undo: () => store.undo() }); } }, 'Auf Startdaten zurücksetzen'))),
+        h('button', { type: 'button', class: 'btn btn-ghost danger', 'data-fkey': 'reset-all', onClick: resetAll }, 'Alles löschen und neu anfangen'))),
 
     h('section', { class: 'card' }, h('h2', null, 'Vorlagen'),
       state.templates.length
