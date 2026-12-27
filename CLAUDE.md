@@ -20,7 +20,7 @@ Current tools:
 
 | Tool | Notes |
 | ---- | ----- |
-| `tools/semester-tracker` | Offline PWA for tracking a ZHAW semester. TypeScript (built to `dist/` by `tsc`). Optional sync server in `server/` (Python/uv, FastAPI, PostgreSQL, Docker Compose; CI job `api`, excluded from Pages). Has its own `CLAUDE.md`: read it before touching that folder. |
+| `tools/semester-tracker` | Offline PWA for tracking a ZHAW semester. TypeScript (built to `dist/` by `tsc`). Mandatory self-hosted server in `server/` (Python/uv, FastAPI, PostgreSQL, Docker Compose; CI job `api`, excluded from Pages). Has its own `CLAUDE.md`: read it before touching that folder. |
 
 ## Rules for every tool
 

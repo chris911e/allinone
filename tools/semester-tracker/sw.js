@@ -1,5 +1,5 @@
 // Offline support: network first (always fresh when online), cache as fallback.
-const CACHE = 'semester-tracker-v4';
+const CACHE = 'semester-tracker-v5';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   './styles/tokens.css', './styles/app.css',
@@ -7,7 +7,7 @@ const SHELL = [
   './dist/main.js', './dist/model.js', './dist/grades.js', './dist/stats.js', './dist/forecast.js', './dist/ops.js',
   './dist/migrate.js', './dist/store.js', './dist/io.js', './dist/seed.js', './dist/sync.js',
   './dist/ui/dom.js', './dist/ui/toast.js', './dist/ui/charts.js', './dist/ui/dialogs.js', './dist/ui/overview.js',
-  './dist/ui/stats.js', './dist/ui/forecast.js', './dist/ui/settings.js',
+  './dist/ui/stats.js', './dist/ui/forecast.js', './dist/ui/settings.js', './dist/ui/connect.js',
 ];
 
 self.addEventListener('install', (e) => {

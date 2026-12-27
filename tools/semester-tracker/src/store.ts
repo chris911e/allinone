@@ -1,4 +1,4 @@
-// State container: localStorage persistence (the offline cache when server sync is on), one-step undo, subscriptions.
+// State container: localStorage persistence (the offline cache of the server data), one-step undo, subscriptions.
 import { migrate } from './migrate.ts';
 import type { CommitMeta, Semester, State } from './types.ts';
 

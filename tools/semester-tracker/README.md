@@ -2,9 +2,9 @@
 
 Ruhiger Semester-Tracker für die ZHAW (oder jede Schule mit Notenskala 1–6) als
 Ersatz für den alten Excel-Tracker. Pro Modul gibt es ein Wochenraster mit eigenen
-Zeilen, dazu Vornoten, Statistiken und Prognosen. Alles läuft im Browser: Die Daten
-bleiben in `localStorage`, die App funktioniert offline und ist als PWA installierbar.
-Optional synchronisiert sie über einen eigenen Server zwischen Geräten (siehe unten).
+Zeilen, dazu Vornoten, Statistiken und Prognosen. Die Daten liegen auf einem eigenen
+Server (PostgreSQL, siehe unten), ohne den die App nicht startet. `localStorage` ist die
+Offline-Kopie: einmal verbunden, funktioniert die App auch offline. Als PWA installierbar.
 
 TypeScript, mit `tsc` zu ES-Modulen für den Browser kompiliert (`dist/`). Kein Bundler,
 keine Laufzeit-Abhängigkeiten. SheetJS wird nur für den Excel-Import nachgeladen (CDN).
@@ -69,17 +69,18 @@ als Offline-Fallback.
 
 ## Erster Start
 
-Die App startet leer: ein Semester ohne Module, benannt und datiert nach dem laufenden
-ZHAW-Semester (HS ab Kalenderwoche 38, FS ab KW 8; anpassbar unter Einstellungen). Module legst
-du über „Erstes Modul anlegen“ an, oder du importierst deinen alten Excel-Tracker bzw. ein
+Zuerst verlangt die App URL und Token des Servers (siehe „Server“). Danach startet sie leer:
+ein Semester ohne Module, benannt und datiert nach dem laufenden ZHAW-Semester (HS ab
+Kalenderwoche 38, FS ab KW 8; anpassbar unter Einstellungen). Module legst du über „Erstes Modul anlegen“ an, oder du importierst deinen alten Excel-Tracker bzw. ein
 JSON-Backup (Einstellungen → Daten). „Alles löschen und neu anfangen“ setzt jederzeit auf
 diesen leeren Stand zurück (mit Rückfrage und Rückgängig).
 
-## Sync zwischen Geräten (optional)
+## Server (Pflicht)
 
 Im Ordner `server/` liegt ein kleiner Server (PostgreSQL + Python-API, per Docker Compose).
-Einrichten: siehe [`server/README.md`](server/README.md). In der App unter **Einstellungen →
-Server-Sync** URL und Token eintragen. Danach wird jede Änderung nach etwa einer Sekunde
+Einrichten: siehe [`server/README.md`](server/README.md). Beim ersten Öffnen fragt die App nach
+URL und Token. Bereits im Browser gespeicherte Daten werden auf einen leeren Server hochgeladen
+(und lassen sich dort vorher als JSON exportieren). Danach wird jede Änderung nach etwa einer Sekunde
 übertragen; offline wird lokal weitergespeichert und später nachgeholt. Der Punkt oben rechts
 zeigt den Status (grün = synchronisiert, Klick = jetzt synchronisieren). Haben zwei Geräte
 gleichzeitig geändert, fragt die App, welcher Stand gelten soll; nichts wird stillschweigend
@@ -107,7 +108,7 @@ test/*.test.ts      node:test
 test/fixtures/      Beispieldaten für die Tests (der alte Excel-Tracker HS26)
 scripts/            Dev-Server (+ tsc --watch), Grössenmessung, Icon-Generator
 dist/               Build-Ausgabe (nicht im Git)
-server/             optionaler Sync-Server (Python/uv, PostgreSQL, Docker Compose)
+server/             Server mit Datenbank (Python/uv, PostgreSQL, Docker Compose)
 ```
 
 ## Datenformat

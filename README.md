@@ -8,7 +8,7 @@ itch, and it stays as long as it's useful.
 
 | Tool | What it does | Status |
 | ---- | ------------ | ------ |
-| [`semester-tracker`](tools/semester-tracker) | Cozy semester tracker: weekly grid per module, Vornote/final grades, stats and forecasts. Offline PWA, data in localStorage, optional sync via a self-hosted FastAPI + PostgreSQL server (`server/`, Docker Compose) | working |
+| [`semester-tracker`](tools/semester-tracker) | Cozy semester tracker: weekly grid per module, Vornote/final grades, stats and forecasts. PWA backed by a mandatory self-hosted FastAPI + PostgreSQL server (`server/`, Docker Compose), works offline once connected | working |
 
 
 <!-- Add a row per tool, e.g.:

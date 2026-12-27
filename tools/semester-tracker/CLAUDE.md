@@ -3,9 +3,10 @@
 Offline PWA that replaces the owner's old Excel semester tracker (ZHAW, Swiss grade scale
 1–6, 4 = pass). Per module: a rows × weeks grid (check rows ✓/✗ and grade rows), a
 "Vornote" (pre-exam grade) rule, exam grade, final grade, plus stats and forecasts.
-All data lives in `localStorage` under the key `semester-tracker`. Optional sync with a self-hosted
-server (`server/`: FastAPI + PostgreSQL in Docker, Python via `uv`, own README and tests); without
-a configured server the app behaves exactly as before. No accounts: one bearer token per server.
+Data lives on a self-hosted server (`server/`: FastAPI + PostgreSQL in Docker, Python via `uv`, own
+README and tests), which is **mandatory** (owner's decision, 2026-12): without a configured server
+`main.ts` renders only the connect screen (`ui/connect.ts`). `localStorage` (key `semester-tracker`)
+is the offline cache, so a connected device keeps working offline. No accounts: one bearer token per server.
 
 TypeScript (strict), compiled by plain `tsc` to browser ES modules in `dist/`. No bundler, no
 framework, no runtime dependencies; `typescript` and `@types/node` are the only devDependencies.
@@ -65,13 +66,14 @@ src/ops.ts          mutations on a draft (rows/modules/semesters/templates)
 src/migrate.ts      MIGRATIONS + sanitize(): every load and import passes through migrate()
 src/store.ts        createStore: state, localStorage persistence, one-step undo, subscribe
 src/sync.ts         createSync: server sync engine (debounced push, pull, version conflicts, offline retry). No DOM
-                    rendering; main.ts wires it up (status dot, conflict dialog), settings.ts has the card
+                    rendering; main.ts wires it up (status dot, conflict dialog), settings.ts has the card, ui/connect.ts the form
 src/io.ts           JSON export/import, CSV export (semicolon + BOM), old-Excel parser
 src/seed.ts         freshState(): the empty start (one semester named/dated after the current ZHAW semester)
 src/main.ts         bootstrap, hash router, header, theme, full re-render with focus/scroll restore
 src/ui/dom.ts       h() / s() element helpers (typed per tag: h('input') is an HTMLInputElement), icons, fmtCell, plural
 src/ui/overview.ts  main view: summary tiles + module cards with grids (largest file, ~470 lines)
 src/ui/stats.ts, forecast.ts, settings.ts   the other three routes
+src/ui/connect.ts   connect screen, shown instead of the app while `sync.url` is null
 src/ui/dialogs.ts   popover menu, modal, confirm/prompt, active-weeks dialog, module editor
 src/ui/charts.ts    tiny hand-written SVG charts (ring, sparkline, weekBars, rangeBar, pctBar)
 src/ui/toast.ts     toasts with optional "Rückgängig" (undo) button
@@ -81,7 +83,7 @@ test/*.test.ts      node:test over the pure/logic modules (run directly by Node)
 test/fixtures/sample.ts   sample data for tests (the owner's old Excel, HS26); not shipped
 scripts/*.ts        dev server (+ tsc --watch), size measurement, icon generator
 dist/               build output (gitignored)
-server/             optional sync API + Postgres (Python/uv, Docker Compose). See server/README.md (German)
+server/             sync API + Postgres (Python/uv, Docker Compose). See server/README.md (German)
 ```
 
 Routes (hash): `#/` Übersicht, `#/stats` Statistik, `#/prognose` Prognose, `#/settings` Einstellungen.
@@ -186,7 +188,7 @@ from a newer schema; keep that.
 
 **Adding/renaming/removing a shipped file** (a `src/*.ts` file, which ships as `dist/*.js`, or
 anything under `styles/`, `icons/`, or the root files): update the `SHELL` list in `sw.js` (with the
-`./dist/….js` path) **and** bump `CACHE` (currently `semester-tracker-v4`). Also bump `CACHE` after
+`./dist/….js` path) **and** bump `CACHE` (currently `semester-tracker-v5`). Also bump `CACHE` after
 any change to shell files so offline users get the new version.
 
 **Logic** goes in the pure modules (`grades`, `stats`, `forecast`, `ops`, `migrate`, `io` parsing)

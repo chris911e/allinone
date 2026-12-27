@@ -11,6 +11,7 @@ import { renderOverview } from './ui/overview.ts';
 import { renderStats } from './ui/stats.ts';
 import { renderForecast } from './ui/forecast.ts';
 import { renderSettings } from './ui/settings.ts';
+import { renderConnect } from './ui/connect.ts';
 import type { Ctx, RenderOptions, Theme } from './types.ts';
 
 const store = createStore({ seed: freshState });
@@ -74,7 +75,7 @@ function header(ctx: Ctx): HTMLElement {
       type: 'button', class: 'btn-icon theme-toggle', 'data-fkey': 'theme', 'aria-label': dark ? 'Helles Design' : 'Dunkles Design', title: dark ? 'Helles Design' : 'Dunkles Design',
       onClick: () => store.commit((s) => { s.settings.theme = dark ? 'light' : 'dark'; }, { focus: 'theme' }),
     }, dark ? icons.sun() : icons.moon()),
-    sync.status !== 'off' && h('button', {
+    h('button', {
       type: 'button', class: 'btn-icon sync-dot', 'data-sync-status': sync.status, 'data-fkey': 'sync-dot', title: syncLabel, 'aria-label': `${syncLabel}. Jetzt synchronisieren`,
       onClick: () => { void sync.syncNow(); },
     }, h('span', { 'aria-hidden': 'true' })));
@@ -88,6 +89,14 @@ function render({ focus }: RenderOptions = {}): void {
   const sem = activeSemester(state);
   applyTheme(state.settings.theme);
   closeMenu();
+  // The server is mandatory: without one there is only the connect screen.
+  if (!sync.url) {
+    document.title = 'Verbinden · Semester-Tracker';
+    app.replaceChildren(renderConnect({ sync, state, rerender: (opts) => render(opts) }));
+    if (focus) app.querySelector<HTMLElement>(`[data-fkey="${CSS.escape(focus)}"]`)?.focus();
+    lastRoute = null;
+    return;
+  }
   const focusKey = focus ?? document.activeElement?.closest?.<HTMLElement>('[data-fkey]')?.dataset.fkey;
   const scrollY = window.scrollY;
   const gridScroll = new Map([...app.querySelectorAll('.module[data-mid] .grid-wrap')].map((w) => [w.closest<HTMLElement>('.module')!.dataset.mid, w.scrollLeft]));
@@ -123,10 +132,10 @@ store.subscribe((_, meta) => {
   sync.onCommit(meta);
   render(meta);
 });
-window.addEventListener('hashchange', () => render());
-darkQuery.addEventListener('change', () => render());
+window.addEventListener('hashchange', () => { if (sync.url) render(); });
+darkQuery.addEventListener('change', () => { if (sync.url) render(); else applyTheme(store.get().settings.theme); });
 // The current week can change while the app stays open.
-document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sync.url) render(); }); // not on the connect screen: it would clear the form
 render();
 void sync.start();
 

@@ -76,7 +76,7 @@ export function renderSettings(ctx: Ctx): HTMLElement {
   const resetAll = async () => {
     const ok = await confirmDialog({
       title: 'Alles löschen?',
-      text: `Alle Semester, Module, Einträge und Vorlagen werden gelöscht${ctx.sync.url ? ', auch auf dem Server (er behält ältere Stände im Verlauf)' : ''}. Tipp: vorher „Export JSON“ als Backup.`,
+      text: `Alle Semester, Module, Einträge und Vorlagen werden gelöscht, auch auf dem Server (er behält ältere Stände im Verlauf). Tipp: vorher „Export JSON“ als Backup.`,
       confirmLabel: 'Alles löschen',
       danger: true,
     });
@@ -108,38 +108,17 @@ export function renderSettings(ctx: Ctx): HTMLElement {
     }
   };
 
-  const syncCard = () => {
-    const { sync } = ctx;
-    if (sync.url) {
-      return h('section', { class: 'card' }, h('h2', null, 'Server-Sync'),
-        h('p', { class: 'small' }, 'Verbunden mit ', h('strong', null, sync.url), ' · ', h('span', { 'data-sync-status': sync.status }, STATUS_TEXT[sync.status])),
-        h('p', { class: 'muted small' }, 'Änderungen werden automatisch übertragen. Offline wird lokal weitergespeichert und später synchronisiert.'),
-        h('div', { class: 'btn-row' },
-          h('button', { type: 'button', class: 'btn btn-primary', 'data-fkey': 'sync-now', onClick: () => { void sync.syncNow(); } }, 'Jetzt synchronisieren'),
-          h('button', { type: 'button', class: 'btn btn-ghost danger', 'data-fkey': 'sync-off', onClick: () => { sync.disconnect(); toast('Sync getrennt', { hint: 'Die Daten bleiben in diesem Browser.' }); ctx.rerender({ focus: 'sync-url' }); } }, 'Trennen')));
-    }
-    const url = h('input', { type: 'url', placeholder: 'https://tracker.example.ch', 'data-fkey': 'sync-url', autocomplete: 'off', spellcheck: 'false' });
-    const token = h('input', { type: 'password', 'data-fkey': 'sync-token', autocomplete: 'off' });
-    const submit = h('button', { type: 'submit', class: 'btn btn-primary', 'data-fkey': 'sync-connect' }, 'Verbinden');
-    const form = h('form', { class: 'field-grid' },
-      field('Server-URL', url, 'https://, oder http://localhost zum Testen'),
-      field('Token', token, 'API_TOKEN aus der .env des Servers'),
-      h('div', { class: 'btn-row sync-submit' }, submit));
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      submit.disabled = true;
-      try {
-        await sync.connect(url.value, token.value);
-        toast('Mit Server verbunden');
-        ctx.rerender({ focus: 'sync-now' });
-      } catch (err) {
-        toast('Verbinden fehlgeschlagen', { hint: (err as Error).message });
-        submit.disabled = false;
-      }
+  const disconnect = async () => {
+    const ok = await confirmDialog({
+      title: 'Verbindung trennen?',
+      text: 'Ohne Server lässt sich die App nicht benutzen, bis du dich wieder verbindest. Die Daten bleiben auf dem Server und in diesem Browser.',
+      confirmLabel: 'Trennen',
+      danger: true,
     });
-    return h('section', { class: 'card' }, h('h2', null, 'Server-Sync'),
-      h('p', { class: 'muted small' }, 'Optional: Daten über einen eigenen Server (Ordner server/) zwischen Geräten synchronisieren. Ohne Server funktioniert alles wie bisher.'),
-      form);
+    if (!ok) return;
+    ctx.sync.disconnect();
+    toast('Verbindung getrennt');
+    ctx.rerender({ focus: 'sync-url' });
   };
 
   return h('div', { class: 'view view-settings' },
@@ -161,10 +140,15 @@ export function renderSettings(ctx: Ctx): HTMLElement {
         threshold('good', 'Ampel grün ab'),
         threshold('ok', 'Ampel gelb ab'))),
 
-    syncCard(),
+    h('section', { class: 'card' }, h('h2', null, 'Server'),
+      h('p', { class: 'small' }, 'Verbunden mit ', h('strong', null, ctx.sync.url), ' · ', h('span', { 'data-sync-status': ctx.sync.status }, STATUS_TEXT[ctx.sync.status])),
+      h('p', { class: 'muted small' }, 'Änderungen werden automatisch übertragen. Offline wird lokal weitergespeichert und später synchronisiert.'),
+      h('div', { class: 'btn-row' },
+        h('button', { type: 'button', class: 'btn btn-primary', 'data-fkey': 'sync-now', onClick: () => { void ctx.sync.syncNow(); } }, 'Jetzt synchronisieren'),
+        h('button', { type: 'button', class: 'btn btn-ghost danger', 'data-fkey': 'sync-off', onClick: disconnect }, 'Trennen'))),
 
     h('section', { class: 'card' }, h('h2', null, 'Daten'),
-      h('p', { class: 'muted small' }, ctx.sync.url ? 'Die Daten liegen auf dem Server und als Offline-Kopie in diesem Browser.' : 'Alles bleibt lokal in diesem Browser (localStorage). Exportiere ab und zu ein Backup.'),
+      h('p', { class: 'muted small' }, 'Die Daten liegen auf dem Server und als Offline-Kopie in diesem Browser.'),
       h('div', { class: 'btn-row' },
         h('button', { type: 'button', class: 'btn btn-primary', onClick: () => download(`semester-tracker-${new Date().toISOString().slice(0, 10)}.json`, exportJSON(state)) }, 'Export JSON'),
         fileButton('Import JSON', 'application/json,.json', importJsonFile),

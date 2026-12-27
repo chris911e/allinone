@@ -1,9 +1,9 @@
 # semester-tracker: Sync-Server
 
-Optionaler Server, damit der Semester-Tracker auf mehreren Geräten dieselben Daten hat.
+Server des Semester-Trackers: Die App braucht ihn, und alle Geräte haben so dieselben Daten.
 PostgreSQL speichert die Daten, eine kleine Python-API (FastAPI, mit `uv` verwaltet) liefert
 sie aus. Die App bleibt offline-fähig: `localStorage` ist die Offline-Kopie, der Server die
-Quelle der Wahrheit. Ohne Server funktioniert die App genau wie vorher.
+Quelle der Wahrheit. Ohne verbundenen Server zeigt die App nur den Verbindungsbildschirm.
 
 ## Start
 
@@ -28,7 +28,7 @@ docker compose up -d --build
 curl http://127.0.0.1:8000/api/health    # {"status":"ok"}
 ```
 
-Dann in der App: **Einstellungen → Server-Sync**, URL (`http://localhost:8000`) und den
+Dann die App öffnen, auf dem Verbindungsbildschirm die URL (`http://localhost:8000`) und den
 `API_TOKEN` aus der `.env` eintragen, **Verbinden**. Hat der Server schon Daten (zweites
 Gerät), fragt die App, welche gelten sollen. „Serverdaten übernehmen“ sichert die lokalen
 Daten vorher unter `semester-tracker:backup` im Browser.
