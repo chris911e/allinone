@@ -30,7 +30,7 @@ function problem(title: string, text: string, action: Node): void {
 try {
   await load();
   document.querySelector('header')!.hidden = false;
-  document.getElementById('user')!.textContent = app.progress.username;
+  document.getElementById('user')!.textContent = app.progress.email;
   document.getElementById('logout')!.addEventListener('click', () => void logout());
   if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   addEventListener('hashchange', route);

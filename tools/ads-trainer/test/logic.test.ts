@@ -5,7 +5,7 @@ import type { Card, Difficulty, Progress, Question } from '../src/types.ts';
 
 const q = (id: number, topic = 'A', difficulty: Difficulty = 'einfach'): Question => ({ id, topic, difficulty, question: '?', answer: '!' });
 const card = (over: Partial<Card>): Card => ({ box: 1, last: 2, seen: 1, is_due: false, star: false, note: '', ...over });
-const progress = (cards: Record<number, Card>): Progress => ({ username: 'a', cards, today: 0, streak: 0, last_review: null, exams: [], cruise: {} });
+const progress = (cards: Record<number, Card>): Progress => ({ email: 'a@example.com', cards, today: 0, streak: 0, last_review: null, exams: [], cruise: {} });
 const filter = (over: Partial<Filter> = {}): Filter => ({ topics: new Set(), difficulty: '', status: '', ...over });
 const ids = (list: Question[]) => list.map((x) => x.id);
 

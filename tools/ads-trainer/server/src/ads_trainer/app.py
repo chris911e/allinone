@@ -60,7 +60,7 @@ class ExamOut(BaseModel):
 
 
 class Progress(BaseModel):
-    username: str
+    email: str
     cards: dict[int, CardOut]
     today: int
     streak: int
@@ -92,7 +92,7 @@ def read_progress(conn: sqlite3.Connection, user: User, known: set[int], today: 
         me,
     )
     return Progress(
-        username=user.username,
+        email=user.email,
         cards=cards,
         today=sum(day == today for _, _, day in reviews),
         streak=streak({day for _, _, day in reviews}, today),

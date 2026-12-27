@@ -43,7 +43,7 @@ export interface Card {
 export interface Exam { id: number; at: string; seconds: number; count: number; points: number }
 
 export interface Progress {
-  username: string;
+  email: string;
   cards: Record<number, Card>;
   today: number;
   streak: number;

@@ -17,8 +17,8 @@ from .config import Settings
 
 
 class User(BaseModel):
-    id: UUID  # stable, unlike the name
-    username: str
+    id: UUID  # stable, unlike the email
+    email: str
 
 
 def current_user(request: Request) -> User:

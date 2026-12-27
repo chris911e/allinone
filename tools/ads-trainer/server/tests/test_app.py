@@ -47,7 +47,7 @@ class FakePps:
             token = {"access_token": "t", "token_type": "bearer", "expires_in": 900}
             return httpx2.Response(200, json=token, request=request)
         assert request.headers["authorization"] == "Bearer t"
-        user = {"id": self.user_id, "username": "alice", "email": "a@example.com", "role": "user"}
+        user = {"id": self.user_id, "email": "alice@example.com", "role": "user"}
         return httpx2.Response(200, json=user, request=request)
 
 
@@ -235,7 +235,7 @@ def test_login_uses_pkce_and_the_registered_address(make: Make, pps: FakePps) ->
     assert "httponly" in cookie and "samesite=lax" in cookie and "secure" not in cookie
     assert pps.token_form["code_verifier"][0] not in str(query)
     assert "client_secret" not in pps.token_form
-    assert client.get("/api/progress").json()["username"] == "alice"
+    assert client.get("/api/progress").json()["email"] == "alice@example.com"
 
 
 def test_cookie_is_secure_on_https(make: Make) -> None:
