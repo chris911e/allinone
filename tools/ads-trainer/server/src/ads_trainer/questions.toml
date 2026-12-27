@@ -1,0 +1,2061 @@
+# Fragenkatalog ADS, mündliche Prüfung HS26. id = Nummer im Original-Excel.
+# answer: Musterlösung (Excel, sprachlich geglättet) · more: Ergänzung · example: Beispiel · fix: Korrektur am Original
+
+topics = ["Grundlagen", "Laufzeit", "Rekursion", "Listen", "Bäume", "Balancierte Bäume", "B-Bäume", "Graphen", "Sortieren", "Algorithmenmuster", "Hashing", "Suchen", "Java"]
+
+[[questions]]
+id = 110
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Angenommen, während der Ausführung eines Java-Programms kommt es zur Ausführung der Anweisung x = x + 1. Angenommen weiter, x sei eine int-Variable und diese Anweisung stehe unter der Vorbedingung x = 5. Nennen Sie eine möglichst genaue Nachbedingung (Invariante)."
+answer = "x == 6"
+more = "Hoare-Tripel: `{x == 5} x = x + 1 {x == 6}`. «Möglichst genau» heisst: `x > 5` wäre auch wahr, aber schwächer."
+
+[[questions]]
+id = 111
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Schreiben Sie einen Algorithmus in Pseudo-Code, der überprüft, ob eine Zahl eine Primzahl ist. Tipp: Verwenden Sie die Modulo-Funktion."
+answer = "Alle möglichen Teiler durchprobieren. Ist `zahl mod i = 0`, gibt es einen Teiler, also keine Primzahl."
+more = "Es genügt, bis √zahl zu testen: Hat die Zahl einen Teiler grösser als √zahl, dann auch einen kleineren. Laufzeit so O(√n) statt O(n)."
+example = '''
+isPrime(zahl)
+   if zahl < 2 return false
+   for i = 2; i*i <= zahl; i++
+      if zahl mod i = 0
+         return false
+   return true'''
+fix = "Im Excel steht `zahl <= 2 → no prim`. Damit würde bei 2 zuerst «no prim» ausgegeben. Richtig ist `zahl < 2`."
+
+[[questions]]
+id = 112
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Erklären Sie wie binäre Suche funktioniert."
+answer = "Wiederholtes Halbieren des Suchraumes."
+more = "Voraussetzung: sortiertes Array mit direktem Zugriff. Gesuchten Wert mit dem mittleren Element vergleichen: gleich → gefunden, kleiner → links weitersuchen, grösser → rechts. Ende, wenn der Bereich leer ist."
+example = '''
+l = 0; r = n-1
+while l <= r
+   m = l + (r-l)/2
+   if a[m] = x return m
+   if a[m] < x  l = m+1
+   else         r = m-1
+return -1'''
+
+[[questions]]
+id = 113
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Wie ist die Worst-Case-Laufzeit von binärer Suche? Wieso?"
+answer = "O(log₂ n) = O(log n). Vorbedingung: Die Daten sind sortiert."
+more = "Jeder Schritt halbiert den Suchraum: n → n/2 → n/4 … → 1. Das geht log₂ n Mal. Beispiel: 1 Million Elemente brauchen höchstens 20 Vergleiche."
+
+[[questions]]
+id = 114
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Was ist ein Stack; welches sind die grundlegenden Operationen; wie kann er implementiert werden?"
+answer = '''
+LIFO
+push, pop
+Liste'''
+more = '''
+Last In, First Out, wie ein Tellerstapel. Dazu `peek` (oberstes ansehen) und `isEmpty`. Implementierung mit verketteter Liste (am Kopf einfügen und entfernen) oder Array mit Index auf das oberste Element. push und pop sind O(1).
+Verwendung: Methodenaufrufe (Call Stack), Klammerprüfung, Undo.'''
+example = '''
+push(1); push(2); push(3)
+pop()  → 3
+pop()  → 2'''
+
+[[questions]]
+id = 115
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Was ist eine Queue; welches sind die grundlegenden Operationen; wie kann sie implementiert werden; was ist eine PriorityQueue und wie funktioniert sie?"
+answer = '''
+FIFO
+enqueue, dequeue
+Elemente nach Prio sortiert'''
+more = '''
+First In, First Out, wie eine Warteschlange an der Kasse. Implementierung: verkettete Liste mit head und tail, oder Ringbuffer (Array). Beides O(1).
+PriorityQueue: Entnommen wird immer das Element mit der höchsten Priorität, nicht das älteste. Meist als Heap implementiert: Einfügen und Entnehmen O(log n), Ansehen O(1).'''
+example = '''
+enqueue(1); enqueue(2); enqueue(3)
+dequeue()  → 1
+
+PriorityQueue (kleinster Wert zuerst):
+add(5); add(1); add(3)
+poll()  → 1'''
+
+[[questions]]
+id = 116
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Erläutern Sie Unterschiede und Gemeinsamkeiten zwischen Queues und Stacks."
+answer = '''
+Unterschied: Eine Queue gibt das zuerst eingefügte Element zurück (FIFO), ein Stack das zuletzt eingefügte (LIFO).
+Gemeinsamkeiten: Beide ordnen Elemente linear an, haben Operationen zum Hinzufügen und Entfernen und eine spezielle «get»-Operation.'''
+more = "Bei der Queue wird an zwei Enden gearbeitet, beim Stack nur an einem. Beide lassen sich mit einer Liste implementieren, alle Grundoperationen sind O(1)."
+
+[[questions]]
+id = 117
+topic = "Grundlagen"
+difficulty = "einfach"
+question = "Es wird eine Datenstruktur benötigt, welche variable Grösse hat und eine schnelle Suche nach Elementen basierend auf einer bekannten Eigenschaft ermöglicht. Die Elemente müssen nicht sortiert werden. Welche Datenstruktur wäre am besten geeignet und warum?"
+answer = "Eine Hashtabelle. Eine Hashfunktion berechnet aus der bekannten Eigenschaft (Schlüssel) direkt die Position. Die Elemente haben keine bestimmte Reihenfolge."
+more = "Suchen, Einfügen und Löschen sind im Mittel O(1), im schlechtesten Fall (viele Kollisionen) O(n). Die Tabelle startet mit einer ungefähren Grösse und wird bei zu hohem Füllgrad vergrössert (Rehashing). In Java: `HashMap`."
+
+[[questions]]
+id = 120
+topic = "Laufzeit"
+difficulty = "einfach"
+question = "Welche Laufzeit hat folgender Code - grobe Abschätzung genügt?"
+code = '''
+sum = 0; 
+i = 1
+while i < N
+   i = i*2
+   sum += log(i)
+print(sum)'''
+answer = "O(log(n))"
+more = "`i` verdoppelt sich bei jedem Durchlauf: 1, 2, 4, 8 … Nach k Schritten ist i = 2ᵏ. Die Schleife endet bei 2ᵏ ≥ N, also nach k = log₂ N Schritten. Der Rumpf ist konstant."
+
+[[questions]]
+id = 121
+topic = "Laufzeit"
+difficulty = "einfach"
+question = "1. Was hält die O-Notation (Big-O) fest und 2. wie lautet die Definition der O-Notation?"
+answer = '''
+1. Eine obere Schranke für das Wachstum des Aufwands eines Algorithmus, unabhängig von konstanten Faktoren.
+2. f = O(g) ⇔ es gibt Konstanten c > 0 und n₀, so dass f(n) ≤ c · g(n) für alle n ≥ n₀.'''
+more = "Anschaulich: Ab einem gewissen n liegt f immer unter einem Vielfachen von g. Beispiel: 3n + 5 = O(n), denn mit c = 4 und n₀ = 5 gilt 3n + 5 ≤ 4n."
+fix = "Im Excel steht `f(n) >= c·g(n)`. Das wäre die untere Schranke (Ω). Für Big-O muss es `<=` heissen."
+
+[[questions]]
+id = 122
+topic = "Laufzeit"
+difficulty = "einfach"
+question = "Nennen Sie einige typische Komplexitätsklassen und ordnen Sie diese nach Aufwand."
+answer = '''
+- O(1) konstant
+- O(log n) logarithmisch
+- O(n) linear
+- O(n log n)
+- O(n²) quadratisch
+- O(nᵏ) polynomiell, für konstantes k ≥ 1
+- O(2ⁿ) exponentiell'''
+more = '''
+Noch schneller wächst O(n!), z.B. alle Permutationen.
+Bei n = 20: log n ≈ 4, n log n ≈ 86, n² = 400, 2ⁿ ≈ 1 Million, n! ≈ 2.4 · 10¹⁸.'''
+
+[[questions]]
+id = 123
+topic = "Laufzeit"
+difficulty = "schwierig"
+question = "Nennen Sie für vier Komplexitätsklassen (O-Notation) einen Algorithmus mit dieser Laufzeit."
+answer = '''
+- O(1): Arrayzugriff
+- O(log n): Binäre Suche
+- O(n): Lineare Suche
+- O(n log n): Mergesort, Heapsort
+- O(n²): Bubblesort
+- O(n³): Matrixmultiplikation (Schulmethode)
+- O(2ⁿ): Rucksackproblem mit Brute Force'''
+
+[[questions]]
+id = 124
+topic = "Laufzeit"
+difficulty = "mittel"
+question = "Welche Rechenregeln gelten bei der Landau-Notation? (z.B. O(n² + n³) → O(n³))"
+answer = '''
+- Konstante Faktoren weglassen
+- Nur den höchsten Exponenten berücksichtigen
+- Basis des Logarithmus ist unerheblich
+- Verschachtelte Schleifen → Multiplikation'''
+more = "Nacheinander ausgeführte Teile werden addiert, es zählt also nur der grösste. Die Basis ist egal, weil log₂ n = log₁₀ n / log₁₀ 2 nur ein konstanter Faktor ist."
+example = '''
+5n         → O(n)
+n² + n³    → O(n³)
+log₂ n     → O(log n)
+n mal O(n) → O(n²)'''
+
+[[questions]]
+id = 125
+topic = "Laufzeit"
+difficulty = "schwierig"
+question = "Welche Laufzeit hat folgender Code?"
+code = '''
+Gegeben ein Array F der Länge n
+for i = 1 to n
+   x = binarySearch(i in F)'''
+answer = "O(n log n)"
+more = "Die Schleife läuft n Mal, jede binäre Suche kostet O(log n). Verschachtelt heisst multiplizieren: n · log n. Voraussetzung: F ist sortiert."
+
+[[questions]]
+id = 126
+topic = "Laufzeit"
+difficulty = "einfach"
+question = "Welche Laufzeit hat die Suche in einer unsortierten LinkedList? Was ist, wenn die Liste sortiert ist?"
+answer = "O(n), egal ob sortiert oder nicht."
+more = "Eine LinkedList hat keinen direkten Zugriff auf die Mitte, darum bringt binäre Suche nichts. Sortiert kann man früher abbrechen (sobald ein grösseres Element kommt), das ändert aber nur den konstanten Faktor."
+
+[[questions]]
+id = 127
+topic = "Laufzeit"
+difficulty = "mittel"
+question = "Welche Laufzeit hat folgender Code?"
+code = '''
+sum = 0; 
+for i = 1 .. N
+   for j = 1 to M
+      for k = 1 to M
+         sum += i*j
+print(sum)'''
+answer = "O(N · M²)"
+more = "Äussere Schleife N Mal, die beiden inneren je M Mal: N · M · M. N und M sind unabhängig, darum darf man sie nicht zu N³ zusammenfassen."
+
+[[questions]]
+id = 128
+topic = "Laufzeit"
+difficulty = "einfach"
+question = "Was ist der Unterschied zwischen Average und Worst Case Laufzeit?"
+answer = "Worst Case: der schlechteste Fall, der auftreten kann. Average Case: der durchschnittliche Aufwand über alle möglichen Eingaben. (Best Case: der günstigste Fall.)"
+more = "Für den Average Case braucht man eine Annahme über die Verteilung der Eingaben. Beispiel Quicksort: Average O(n log n), Worst Case O(n²). Lineare Suche: Best 1, Average etwa n/2, Worst n Vergleiche."
+
+[[questions]]
+id = 129
+topic = "Laufzeit"
+difficulty = "mittel"
+question = "Falls immer f(x) < g(x) ist, ist dann f = O(g)?"
+answer = "Ja: c = 1, n0 = 0"
+more = "Setzt man c = 1 und n₀ = 0 in die Definition ein, ist f(n) ≤ c · g(n) erfüllt. Umgekehrt gilt es nicht: Aus f = O(g) folgt nicht f < g, z.B. 5n = O(n). (Annahme: Laufzeiten sind nicht negativ.)"
+
+[[questions]]
+id = 130
+topic = "Laufzeit"
+difficulty = "einfach"
+question = "Hat folgender Algorithmus Laufzeit O(n³)?"
+code = '''
+sum = 0; 
+for i = 1 .. n
+   for j = 1 to n
+      sum += i*j
+print(sum)'''
+answer = "Nein, er ist O(n²)."
+more = "Zwei verschachtelte Schleifen mit je n Durchläufen: n · n. Formal ist O(n²) auch in O(n³) enthalten, weil Big-O nur eine obere Schranke ist. Gefragt ist aber die möglichst genaue Schranke."
+
+[[questions]]
+id = 131
+topic = "Laufzeit"
+difficulty = "mittel"
+question = "Welche Laufzeit hat folgender Code?"
+code = '''
+sum = 0; 
+for i = 1 .. N
+   for j = 1 to i
+      for k = 1 to j
+         sum += i*j
+print(sum)'''
+answer = "O(N³)"
+more = "Drei verschachtelte Schleifen. Die inneren laufen nur bis i bzw. j, insgesamt etwa N³/6 Durchläufe. Der Faktor 1/6 fällt weg."
+
+[[questions]]
+id = 132
+topic = "Laufzeit"
+difficulty = "schwierig"
+question = "Was sagt das Amdahl-Gesetz aus?"
+answer = '''
+Speedup durch Parallelisierung = 1 / ((1 − p) + p/s)
+- p: parallelisierbarer Anteil im Code
+- s: Anzahl Prozessoren'''
+more = "Der serielle Anteil begrenzt den Gewinn. Selbst mit unendlich vielen Prozessoren ist der Speedup höchstens 1/(1 − p)."
+example = '''
+p = 0.9, s = 10:  1 / (0.1 + 0.09) ≈ 5.3
+p = 0.9, s = ∞:   1 / 0.1          = 10'''
+
+[[questions]]
+id = 150
+topic = "Rekursion"
+difficulty = "einfach"
+question = "Warum sind iterative Algorithmen oft schneller als ihre rekursiven Varianten?"
+answer = "Bei jedem Methodenaufruf muss ein Activation Record auf dem Stack gespeichert werden."
+more = "Er enthält Parameter, lokale Variablen und Rücksprungadresse. Das kostet Zeit und Speicher: Die Rekursionstiefe n braucht O(n) Stack und kann zum `StackOverflowError` führen. Eine Schleife braucht das nicht."
+
+[[questions]]
+id = 151
+topic = "Rekursion"
+difficulty = "mittel"
+question = "Skizzieren Sie eine rekursive Methode, welche die Elemente einer einfach verketteten Liste in umgekehrter Reihenfolge ausgibt (in Pseudocode)."
+answer = "Zuerst rekursiv bis ans Listenende gehen, den Knoten erst nach dem rekursiven Aufruf ausgeben."
+more = "Der Call Stack merkt sich die Knoten und dreht so die Reihenfolge um. Aufwand O(n) Zeit und O(n) Stack."
+example = '''
+printReverse(Element n)
+   if n = null return
+   printReverse(n.next)
+   print(n.value)
+
+1 → 2 → 3   ergibt   3 2 1'''
+
+[[questions]]
+id = 152
+topic = "Rekursion"
+difficulty = "einfach"
+question = "Was ist eine Endrekursion?"
+answer = "Der letzte Befehl ist der Aufruf der eigenen Methode."
+more = "Nach dem Aufruf wird nichts mehr gerechnet, das Resultat wird direkt zurückgegeben. Darum kann man Endrekursion einfach in eine Schleife umwandeln. Manche Compiler tun das automatisch, der Java-Compiler nicht."
+example = '''
+// endrekursiv: Zwischenresultat im Parameter
+int fac(int n, int acc) {
+   if (n == 0) return acc;
+   return fac(n - 1, n * acc);
+}
+
+// nicht endrekursiv: nach dem Aufruf noch *
+return n * fac(n - 1);'''
+
+[[questions]]
+id = 153
+topic = "Rekursion"
+difficulty = "schwierig"
+question = '''
+Definieren Sie den Datentyp "Liste" rekursiv.'''
+answer = "Eine Liste ist entweder leer oder besteht aus einem Kopf gefolgt von einer Liste."
+example = '''
+Liste = leer  |  (Kopf, Liste)
+
+[1, 2, 3] = (1, (2, (3, leer)))'''
+
+[[questions]]
+id = 154
+topic = "Rekursion"
+difficulty = "einfach"
+question = "Wie lautet die Definition der Fibonacci-Zahlen?"
+answer = '''
+f(n) = n für n ≤ 1
+f(n) = f(n−1) + f(n−2) für n ≥ 2'''
+example = "0, 1, 1, 2, 3, 5, 8, 13, 21, 34, …"
+
+[[questions]]
+id = 155
+topic = "Rekursion"
+difficulty = "mittel"
+question = "Wie kann man die Fibonacci-Zahlen iterativ berechnen?"
+answer = "Von unten nach oben, immer mit drei Variablen."
+more = "Man merkt sich nur die letzten zwei Werte und berechnet daraus den nächsten. Laufzeit O(n), Speicher O(1)."
+example = '''
+if n <= 1 return n
+a = 0; b = 1
+for i = 2 .. n
+   c = a + b
+   a = b
+   b = c
+return b'''
+
+[[questions]]
+id = 156
+topic = "Rekursion"
+difficulty = "einfach"
+question = "Nennen Sie ein Beispiel rekursiver Programmierung aus der Vorlesung."
+answer = "Backtracking, Binäre Suche, Mergesort, Baumtraversierung"
+more = "Weitere: Quicksort, Fakultät, Türme von Hanoi."
+example = '''
+// Baumtraversierung (inorder)
+inorder(node)
+   if node = null return
+   inorder(node.left)
+   print(node.value)
+   inorder(node.right)'''
+
+[[questions]]
+id = 157
+topic = "Rekursion"
+difficulty = "mittel"
+question = "Wie kann man die Fibonacci-Zahlen rekursiv berechnen? Was passiert dabei mit der Laufzeit?"
+answer = "Die Definition direkt umsetzen. Die Laufzeit «explodiert», weil viele Teile mehrfach berechnet werden: etwa 2ⁿ (es werden 1er zusammengezählt)."
+more = "O(2ⁿ) ist die obere Schranke, genauer wächst der Aufwand mit etwa 1.62ⁿ. Speichert man Zwischenresultate (Memoization, dynamische Programmierung), wird es O(n)."
+example = '''
+int fib(int n) {
+   if (n <= 1) return n;
+   return fib(n - 1) + fib(n - 2);
+}
+
+fib(5) berechnet fib(2) schon 3 Mal'''
+
+[[questions]]
+id = 158
+topic = "Rekursion"
+difficulty = "schwierig"
+question = "Ist folgender Code endrekursiv?"
+code = '''
+public int foo(int m, int n) {
+   assert(m >= 0);
+   assert(n >= 0);
+   if (m == 0) {
+      return n + 1;
+   } else if (n == 0) {
+      return foo(m - 1, 1);
+   } else
+      return foo(m - 1, foo(m, n - 1));
+   }
+}'''
+answer = "Laut Musterlösung ja: In jedem Zweig ist der letzte Befehl ein Aufruf von `foo`."
+more = "Das ist die Ackermann-Funktion. Sie wächst extrem schnell."
+fix = "Streng genommen nur teilweise: In `foo(m-1, foo(m, n-1))` ist der äussere Aufruf endrekursiv, der innere aber nicht, denn danach folgt noch der äussere. Durch eine einfache Schleife ohne Stack lässt sich das nicht ersetzen. In der Prüfung am besten beides erwähnen."
+
+[[questions]]
+id = 159
+topic = "Rekursion"
+difficulty = "schwierig"
+question = "Ist folgender Code endrekursiv?"
+code = '''
+public int foo(int n) {
+   assert(n >= 0);
+   if (n == 0) {
+      return 1;
+   } else {
+      return n + foo(n - 1);
+   }
+}'''
+answer = "Nein."
+more = "Nach dem rekursiven Aufruf wird noch `n + …` gerechnet, der letzte Befehl ist also die Addition. Die Methode berechnet 1 + (1 + 2 + … + n)."
+example = '''
+// endrekursive Variante
+int foo(int n, int acc) {   // Start: foo(n, 1)
+   if (n == 0) return acc;
+   return foo(n - 1, acc + n);
+}'''
+
+[[questions]]
+id = 160
+topic = "Rekursion"
+difficulty = "mittel"
+question = '''
+Aus der Definition der Fakultät n! = 1 · 2 · … · n kann man die Beziehung n! = n · (n − 1)! herleiten.
+Auf der Basis dieser Beziehung sollte die folgende Funktion zu einem gegebenen n >= 0 die Fakultät n! berechnen. Irgendetwas ist aber schiefgelaufen. Was ist es und wie muss man das korrigieren?'''
+code = '''
+public int wrongFac(int n) {
+   assert(n >= 0);
+
+   return n * wrongFac(n-1);
+}'''
+answer = "Das Abbruchkriterium fehlt. Falls n=0 muss 1 zurückgegeben werden (kein rekursiver Aufruf mehr)."
+more = "Ohne Abbruch wird `wrongFac(-1)` aufgerufen. Mit aktivierten Assertions gibt es dort einen `AssertionError`, ohne läuft die Rekursion weiter bis zum `StackOverflowError`."
+example = '''
+public int fac(int n) {
+   assert(n >= 0);
+   if (n == 0) return 1;
+   return n * fac(n - 1);
+}'''
+
+[[questions]]
+id = 180
+topic = "Listen"
+difficulty = "einfach"
+question = "Erklären Sie, was eine Liste ist und welches die Grundoperationen sind."
+answer = "Eine Liste ist eine Sequenz von Elementen mit fester Reihenfolge, die man ganz durchlaufen kann. Mit einer get-Operation erhält man ein bestimmtes Element."
+more = "Grundoperationen: `add` (am Ende oder an Position i), `get(i)`, `remove`, `size`, `isEmpty`, Iterieren. Duplikate sind erlaubt, die Grösse ist variabel."
+
+[[questions]]
+id = 181
+topic = "Listen"
+difficulty = "einfach"
+question = "Erläutern Sie Unterschiede und Gemeinsamkeiten zwischen Queues und Lists."
+answer = '''
+Unterschiede: Eine Queue gibt immer das erste Element zurück, eine Liste ein beliebiges. Listen können zudem durchlaufen werden.
+Gemeinsamkeiten: Lineare Anordnung, Operationen zum Hinzufügen und Entfernen und eine jeweils spezialisierte get-Operation.'''
+more = "Eine Queue ist quasi eine eingeschränkte Liste: hinten einfügen, vorne entnehmen. In Java implementiert `LinkedList` beide Interfaces."
+
+[[questions]]
+id = 182
+topic = "Listen"
+difficulty = "mittel"
+question = "Nennen Sie eine Operation, die typischerweise in Java in einer LinkedList schneller geht als in einer ArrayList. Wieso?"
+answer = "Einfügen an erster Position."
+more = "LinkedList: nur Zeiger umhängen, O(1). ArrayList: alle Elemente müssen um eins nach rechts verschoben werden, O(n). Dasselbe gilt für das Entfernen am Anfang."
+
+[[questions]]
+id = 183
+topic = "Listen"
+difficulty = "mittel"
+question = "Wie kann man in einer einfach verketteten Liste ein Element an Position i einfügen?"
+answer = "Bis zum Element i−1 iterieren, dann dahinter einfügen."
+more = "Reihenfolge beachten: zuerst den neuen Knoten mit dem Rest verbinden, dann den Vorgänger umhängen. Sonst verliert man den Rest der Liste. Sonderfall i = 0: `head` anpassen. Laufzeit O(n) wegen des Hinlaufens."
+example = '''
+p = head
+for k = 1 .. i-1
+   p = p.next
+neu.next = p.next    // zuerst!
+p.next = neu'''
+
+[[questions]]
+id = 184
+topic = "Listen"
+difficulty = "einfach"
+question = "Was ist der Unterschied zwischen einer einfach und einer doppelt verketteten Liste?"
+answer = "Bei der doppelt verketteten Liste hat jeder Knoten zusätzlich einen Pointer auf das vorherige Element."
+more = "Damit kann man in beide Richtungen laufen und ein bekanntes Element in O(1) löschen. Preis: mehr Speicher und mehr Zeiger, die man nachführen muss."
+example = '''
+einfach:  1 → 2 → 3 → null
+doppelt:  null ← 1 ⇄ 2 ⇄ 3 → null'''
+
+[[questions]]
+id = 185
+topic = "Listen"
+difficulty = "einfach"
+question = "Was sind die wichtigsten Unterschiede zwischen einer einfachen und einer doppelten Linked List?"
+answer = "Doppelt verkettete Listen haben einen Zeiger auf das vorherige Element."
+more = "Folgen: Rückwärts durchlaufen ist möglich, Löschen eines bekannten Knotens (und am Ende mit tail) geht in O(1) statt O(n). Dafür mehr Speicher pro Knoten und aufwändigeres Einfügen. Java `LinkedList` ist doppelt verkettet."
+
+[[questions]]
+id = 186
+topic = "Listen"
+difficulty = "einfach"
+question = "Erläutern Sie Unterschiede und Gemeinsamkeiten zwischen Stacks und Lists."
+answer = '''
+Unterschiede: Ein Stack gibt immer das oberste Element zurück, eine Liste ein beliebiges. Listen können zudem durchlaufen werden.
+Gemeinsamkeiten: Lineare Anordnung, Operationen zum Hinzufügen und Entfernen und eine jeweils spezialisierte get-Operation.'''
+more = "Ein Stack ist eine eingeschränkte Liste: Einfügen und Entfernen nur an einem Ende."
+
+[[questions]]
+id = 187
+topic = "Listen"
+difficulty = "mittel"
+question = "Welche Laufzeit hat das Löschen eines Elementes in einer doppelt verketteten Liste?"
+answer = "O(n), wenn man zuerst hinlaufen muss. O(1), wenn man das Element bereits hat."
+more = "Mit prev und next muss man nur zwei Zeiger umhängen. In einer einfach verketteten Liste müsste man zuerst den Vorgänger suchen, also O(n)."
+example = '''
+x.prev.next = x.next
+x.next.prev = x.prev'''
+
+[[questions]]
+id = 188
+topic = "Listen"
+difficulty = "mittel"
+question = '''
+Warum ist ein "tail"-pointer bei Listen oft hilfreich?'''
+answer = "Direkter Zugriff auf das letzte Element, dadurch ist eine Queue einfach implementierbar."
+more = "Einfügen am Ende geht in O(1) statt O(n), weil man nicht die ganze Liste durchlaufen muss."
+
+[[questions]]
+id = 189
+topic = "Listen"
+difficulty = "schwierig"
+question = "Gegeben ist eine einfach-verkettete Liste OHNE Tail-Pointer. Welche Datenstruktur sollte man damit NICHT implementieren, einen Stack oder eine Queue?"
+answer = "Eine Queue, weil man dort vorne und hinten Änderungen macht: am Tail anfügen, am Head entfernen. Ohne Tail-Pointer muss man für das Ende jedes Mal die ganze Liste durchlaufen."
+more = "Eine Operation der Queue wäre damit O(n). Ein Stack braucht nur den Head: push und pop dort sind O(1)."
+
+[[questions]]
+id = 190
+topic = "Listen"
+difficulty = "mittel"
+question = "Welche Laufzeit hat das Einfügen eines Elements an der ersten Position in einer ArrayList?"
+answer = "O(n), weil alle Elemente verschoben werden müssen."
+example = '''
+[A][B][C][ ]     add(0, X)
+[X][A][B][C]     3 Elemente verschoben'''
+
+[[questions]]
+id = 191
+topic = "Listen"
+difficulty = "mittel"
+question = "Nennen Sie eine Operation, die typischerweise in Java in einer ArrayList schneller ist als in einer LinkedList"
+answer = "Zugriff auf Element i."
+more = "`get(i)`: ArrayList berechnet die Position direkt, O(1). LinkedList muss sich durchhangeln, O(n)."
+
+[[questions]]
+id = 192
+topic = "Listen"
+difficulty = "mittel"
+question = "Welche Laufzeit hat das Einfügen eines Elements an der ersten Position in einer einfach-verketteten Liste?"
+answer = "O(1)"
+more = "Neuer Knoten zeigt auf den bisherigen Kopf, `head` zeigt auf den neuen Knoten. Unabhängig von der Länge der Liste."
+example = '''
+neu.next = head
+head = neu'''
+
+[[questions]]
+id = 193
+topic = "Listen"
+difficulty = "einfach"
+question = "Nennen Sie zwei Implementierungen von Listen in Java"
+answer = "LinkedList, ArrayList"
+more = "Beide implementieren das Interface `List`. Weitere: `Vector` (alt, synchronisiert), `CopyOnWriteArrayList`."
+
+[[questions]]
+id = 194
+topic = "Listen"
+difficulty = "einfach"
+question = "Welche Methoden hat ein Java-Iterator?"
+answer = "`boolean hasNext()` und `E next()` (ohne Generics: `Object next()`)."
+more = "Optional `void remove()`: entfernt das zuletzt gelieferte Element sicher während der Iteration. Ist kein Element mehr da, wirft `next()` eine `NoSuchElementException`."
+
+[[questions]]
+id = 195
+topic = "Listen"
+difficulty = "einfach"
+question = "Wie verwendet man einen Java-Iterator?"
+answer = "`while (it.hasNext()) … it.next();`"
+more = "Die for-each-Schleife benutzt intern denselben Iterator. Ändert man die Liste während der Iteration direkt, gibt es eine `ConcurrentModificationException`. Darum `it.remove()` verwenden."
+example = '''
+Iterator<String> it = list.iterator();
+while (it.hasNext()) {
+   String s = it.next();
+   System.out.println(s);
+}'''
+
+[[questions]]
+id = 196
+topic = "Listen"
+difficulty = "mittel"
+question = "Was ist in Java der Unterschied zwischen einer LinkedList und einer ArrayList? Was bedeutet das für die Performance?"
+answer = "ArrayList speichert in einem Array, LinkedList als (doppelt) verkettete Liste. Das wirkt sich auf Einfügen, Löschen und Suchen aus."
+more = "ArrayList ist in der Praxis meist die bessere Wahl (kompakt im Speicher, Cache-freundlich)."
+example = '''
+                  ArrayList   LinkedList
+get(i)            O(1)        O(n)
+vorne einfügen    O(n)        O(1)
+hinten einfügen   O(1)*       O(1)
+suchen            O(n)        O(n)
+
+* amortisiert: ab und zu Array vergrössern'''
+
+[[questions]]
+id = 197
+topic = "Listen"
+difficulty = "schwierig"
+question = '''
+Gegeben sei ein unbekannter ADT mit zwei Operationen void foo(int x) und int bar(). Sie rufen nun foo() und bar() nacheinander in folgender Reihenfolge auf:
+
+foo(1);
+foo(2);
+System.out.println(bar()); // Prints "2"
+foo(3);
+foo(4);
+System.out.println(bar()); // Prints "4"
+System.out.println(bar()); // Prints "3"
+System.out.println(bar()); // Prints "1"
+
+Handelt es sich bei dem ADT um einen Stack, eine Queue oder etwas anderes? Konkrete Abfolge der foo()- und bar()-Operationen (und natürlich die richtige Antwort!) kann in der Prüfung abweichen.'''
+answer = '''
+Ein Stack: Es wird immer das zuletzt eingefügte Element zuerst ausgegeben.
+Eine andere Datenstruktur, die sich nur zufällig gleich verhält, ist nicht ausgeschlossen. Muss es Stack oder Queue sein, dann Stack.'''
+more = "Eine Queue hätte 1, 2, 3, 4 ausgegeben. Auch eine PriorityQueue (grösster Wert zuerst) würde hier zufällig 2, 4, 3, 1 liefern."
+example = '''
+foo(1) foo(2)   [1 2]
+bar() → 2       [1]
+foo(3) foo(4)   [1 3 4]
+bar() → 4, 3, 1 []'''
+
+[[questions]]
+id = 200
+topic = "Bäume"
+difficulty = "sehr schwierig"
+question = "Kann man aus der Pre- und Postorder-Reihenfolge einen Binär-Baum immer eindeutig wiederherstellen?"
+answer = "Nein. Die Bäume «1 mit linkem Kind 2» und «1 mit rechtem Kind 2» haben gleiche Pre- und Postorder."
+more = "Beide haben Preorder 1 2 und Postorder 2 1. Zusammen mit der Inorder-Reihenfolge ist es (bei eindeutigen Werten) immer möglich."
+example_figure = "prepost"
+
+[[questions]]
+id = 201
+topic = "Bäume"
+difficulty = "einfach"
+question = "Was ist ein binärer Baum?"
+answer = "Er hat eine Wurzel, und jeder Knoten hat maximal zwei Teilbäume, einen linken und einen rechten."
+more = "Rekursiv: Ein binärer Baum ist leer oder besteht aus einem Knoten mit linkem und rechtem binärem Baum. Er muss nicht sortiert sein."
+
+[[questions]]
+id = 202
+topic = "Bäume"
+difficulty = "einfach"
+question = "Was ist ein binärer Suchbaum?"
+answer = "Ein binärer Baum, bei dem alle Knoten links von einem Knoten kleiner und alle rechts davon grösser sind als der Knoten."
+more = "Das gilt für den ganzen Teilbaum, nicht nur für die direkten Kinder. Suchen folgt einem Pfad: O(Höhe), also O(log n) wenn balanciert, sonst bis O(n)."
+
+[[questions]]
+id = 203
+topic = "Bäume"
+difficulty = "mittel"
+question = "Wo findet man in einem binären Suchbaum den grössten Knoten?"
+answer = "Es ist der Knoten ganz rechts."
+more = "Von der Wurzel immer nach rechts, bis es kein rechtes Kind mehr gibt. Der Knoten kann noch ein linkes Kind haben. Der kleinste Knoten liegt analog ganz links."
+
+[[questions]]
+id = 204
+topic = "Bäume"
+difficulty = "einfach"
+question = "Ist das ein Baum (Abbildung)? Begründen Sie!"
+figure = "baum"
+answer = "Nein. In einem Baum hat jeder Knoten genau einen Eingang (Verweis auf den Knoten), die Wurzel gar keinen. D hat aber zwei: von B und von C."
+more = "Es gibt also zwei Wege von A nach D. Es ist ein gerichteter, azyklischer Graph (DAG)."
+
+[[questions]]
+id = 205
+topic = "Bäume"
+difficulty = "mittel"
+question = "Welche Traversierungsarten bei Bäumen kennen Sie?"
+answer = "Preorder, Inorder und Postorder, Levelorder"
+more = "Pre: Knoten zuerst. In: links, Knoten, rechts. Post: Knoten zuletzt. Levelorder geht Ebene für Ebene und braucht eine Queue, die anderen Rekursion bzw. einen Stack."
+example = '''
+      4          Preorder    4 2 1 3 6 5 7
+    /   \        Inorder     1 2 3 4 5 6 7
+   2     6       Postorder   1 3 2 5 7 6 4
+  / \   / \      Levelorder  4 2 6 1 3 5 7
+ 1   3 5   7'''
+
+[[questions]]
+id = 206
+topic = "Bäume"
+difficulty = "einfach"
+question = "Es wird eine Datenstruktur benötigt, die eine schnelle Suche nach Elementen basierend auf einer bekannten Eigenschaft ermöglicht. Die Elemente müssen eine natürliche Reihenfolge einhalten. Welche Datenstruktur wäre am besten geeignet und warum?"
+answer = "Ein AVL-Baum: Er ermöglicht schnelles Nachschlagen mit einem Grösser/Kleiner-Vergleich und hält die Elemente dabei geordnet."
+more = "Suchen, Einfügen und Löschen sind garantiert O(log n). Inorder liefert die Elemente sortiert, auch Bereichsabfragen sind einfach. Eine Hashtabelle wäre im Mittel schneller, hat aber keine Reihenfolge. In Java: `TreeMap` (Rot-Schwarz-Baum)."
+
+[[questions]]
+id = 207
+topic = "Bäume"
+difficulty = "mittel"
+question = "Fügen Sie die Zahlen der Reihe nach in einen binären Suchbaum ein. Was erkennen Sie?"
+code = "10, 1, 9, 2, 8, 3, 7, 4"
+answer = "Es entsteht eine Zickzack-Liste."
+more = "Der Baum ist zu einer Liste entartet: Jeder Knoten hat nur ein Kind. Suche braucht O(n) statt O(log n). Abhilfe: balancierter Baum."
+example_figure = "zickzack"
+
+[[questions]]
+id = 208
+topic = "Bäume"
+difficulty = "mittel"
+question = "Wie hoch ist ein binärer Baum mit n Elementen mindestens und höchstens?"
+answer = "Mindestens etwa log n, höchstens n."
+more = "Höhe als Anzahl Ebenen gezählt: mindestens ⌈log₂(n+1)⌉ (alle Ebenen voll), höchstens n (zur Liste entartet). Zählt man Kanten statt Ebenen, ist es je eins weniger."
+
+[[questions]]
+id = 209
+topic = "Bäume"
+difficulty = "schwierig"
+question = "Skizzieren Sie einen vollständig gefüllten, binären Suchbaum der Höhe 3 und löschen Sie anschliessend den gezeigten Knoten aus dem Baum."
+answer = "Den rechtesten Knoten des linken Teilbaums an die Position des gelöschten setzen, oder den linkesten Knoten des rechten Teilbaums."
+more = '''
+Drei Fälle:
+- Blatt: einfach entfernen
+- Ein Kind: Kind rückt nach
+- Zwei Kinder: durch grössten Knoten links oder kleinsten rechts ersetzen
+Hier wird 4 gelöscht und durch 3 ersetzt.'''
+example_figure = "loeschen"
+
+[[questions]]
+id = 210
+topic = "Bäume"
+difficulty = "mittel"
+question = "Worin unterscheiden sich Implementierungen von pre- in- und postorder?"
+answer = "Nur in der Position des Statements, mit dem der aktuelle Knoten bearbeitet wird."
+example = '''
+traverse(node)
+   if node = null return
+   // hier: Preorder
+   traverse(node.left)
+   // hier: Inorder
+   traverse(node.right)
+   // hier: Postorder'''
+
+[[questions]]
+id = 211
+topic = "Bäume"
+difficulty = "einfach"
+question = "Was passiert, wenn Sie die Knoten eines binären Suchbaums inorder ausgeben?"
+answer = "Die Elemente werden in Sortierreihenfolge ausgegeben."
+more = "Links stehen die kleineren Werte, dann kommt der Knoten, rechts die grösseren. So kann man auch sortieren (Treesort): O(n log n), wenn der Baum balanciert ist."
+
+[[questions]]
+id = 212
+topic = "Bäume"
+difficulty = "sehr schwierig"
+question = "In einem bin. Suchbaum mit ungerade vielen Elementen (n = 2k+1) steht an jedem Knoten, wie viele Knoten der gesamte Teilbaum hat. Wie kann man mit dieser Information den Median bestimmen?"
+answer = '''
+Der Median hat genau k kleinere Elemente. An jedem Knoten sei k_l die Anzahl Elemente im linken Teilbaum:
+- k = k_l: Dieser Knoten ist der Median
+- k > k_l: im rechten Teilbaum weitersuchen, mit k = k − (k_l + 1)
+- k < k_l: im linken Teilbaum weitersuchen'''
+more = "Laufzeit O(Höhe), im balancierten Baum also O(log n). So findet man auch jedes andere k-te Element."
+fix = "Im Excel fehlt der Fall k = k_l. Dort würde man fälschlich nach links weitersuchen, obwohl der Median gefunden ist."
+
+[[questions]]
+id = 220
+topic = "Balancierte Bäume"
+difficulty = "einfach"
+question = "Skizzieren Sie das Problem von binären Suchbäumen, das balancierte Bäumen beheben."
+answer = "Binäre Suchbäume können zu Listen degenerieren. Dann ist die Suche O(n) statt O(log n)."
+more = "Das passiert z.B. beim Einfügen von bereits sortierten Werten. Balancierte Bäume (AVL, Rot-Schwarz, B-Baum) halten die Höhe bei O(log n)."
+example_figure = "entartet"
+
+[[questions]]
+id = 221
+topic = "Balancierte Bäume"
+difficulty = "mittel"
+question = "Welche Operationen werden benötigt, um einen durch Einfügen unbalancierten AVL-Baum wieder zu balancieren? Beschreiben Sie diese anhand einer Skizze."
+answer = "Einfache und doppelte Rotationen."
+more = '''
+- Links-links: einfache Rotation nach rechts
+- Rechts-rechts: einfache Rotation nach links
+- Links-rechts: zuerst links, dann rechts rotieren
+- Rechts-links: zuerst rechts, dann links rotieren
+Skizze: oben einfache Rotation (links-links), unten doppelte (links-rechts).'''
+example_figure = "rotation"
+
+[[questions]]
+id = 222
+topic = "Balancierte Bäume"
+difficulty = "mittel"
+question = "Warum hat das Einfügen/Suchen in AVL-Bäumen logarithmische Laufzeit?"
+answer = "Einfügen und Suchen folgen einem Pfad von der Wurzel nach unten. Die Höhe ist logarithmisch, weil der Baum balanciert ist."
+more = "Auch im schlechtesten Fall ist ein AVL-Baum nur etwa 1.44 · log₂ n hoch, also O(log n). Die Rotationen nach dem Einfügen kosten nur O(1)."
+
+[[questions]]
+id = 223
+topic = "Balancierte Bäume"
+difficulty = "einfach"
+question = "Wie lautet die Definition eines AVL-Baums?"
+answer = "Ein binärer Suchbaum, bei dem sich an jedem Knoten die Höhen von linkem und rechtem Teilbaum um maximal 1 unterscheiden."
+more = "Balancefaktor = Höhe(rechts) − Höhe(links) ∈ {−1, 0, 1}. Benannt nach Adelson-Velski und Landis."
+
+[[questions]]
+id = 224
+topic = "Balancierte Bäume"
+difficulty = "einfach"
+question = "Welches ist die wichtigste Eigenschaft, die AVL-Bäume erfüllen müssen?"
+answer = "Es ist ein binärer Suchbaum, bei dem sich die Höhen des linken und rechten Teilbaums an jedem Knoten um maximal 1 unterscheiden."
+more = "Wichtig ist «an jedem Knoten»: Es genügt nicht, dass nur die Wurzel balanciert ist."
+
+[[questions]]
+id = 225
+topic = "Balancierte Bäume"
+difficulty = "einfach"
+question = "Erklären Sie, was ein AVL-Baum ist und welches die wichtigsten Operationen sind."
+answer = "Ein balancierter binärer Suchbaum mit den Operationen Einfügen, Löschen, Suchen (get) und Aktualisieren. Elemente werden über Grösser/Kleiner-Vergleiche mit dem Schlüssel gefunden."
+more = "AVL-Bedingung: Höhendifferenz der Teilbäume an jedem Knoten maximal 1. Nach dem Einfügen und Löschen wird mit Rotationen ausgeglichen. Alle Operationen sind O(log n)."
+
+[[questions]]
+id = 226
+topic = "Balancierte Bäume"
+difficulty = "einfach"
+question = "Was sind die Hauptunterschiede zwischen Stacks und AVL-Bäumen?"
+answer = "Ein AVL-Baum erlaubt schnelles Nachschlagen einzelner Elemente über Grösser/Kleiner-Vergleiche, ein Stack nur den Zugriff auf das zuletzt eingefügte Element. Ein Stack speichert linear, ein AVL-Baum nach Sortierreihenfolge."
+more = "Stack: push und pop O(1), Suche O(n). AVL-Baum: alles O(log n), dafür braucht es vergleichbare Schlüssel."
+
+[[questions]]
+id = 227
+topic = "Balancierte Bäume"
+difficulty = "mittel"
+question = "Welche Komplexität hat das Einfügen in einen AVL-Baum?"
+answer = "O(log n)"
+more = "Position suchen O(log n), einfügen O(1), auf dem Rückweg die Höhen anpassen O(log n), höchstens eine (einfache oder doppelte) Rotation O(1)."
+
+[[questions]]
+id = 228
+topic = "Balancierte Bäume"
+difficulty = "mittel"
+question = "Welche Komplexität hat eine Rotation in einem AVL-Baum?"
+answer = "O(1)"
+more = "Es werden nur wenige Zeiger umgehängt, unabhängig von der Grösse des Baums."
+example = '''
+rotateRight(k2)
+   k1 = k2.left
+   k2.left = k1.right
+   k1.right = k2
+   return k1        // neue Wurzel'''
+
+[[questions]]
+id = 229
+topic = "Balancierte Bäume"
+difficulty = "schwierig"
+question = "Ein AVL-Baum sei durch Einfügen eines Elements aus der Balance geraten. Wie kann man erkennen, ob eine einfache oder eine doppelte Rotation gebraucht wird, um die Balance wiederherzustellen?"
+answer = "Man schaut den Weg vom unbalancierten Knoten zum eingefügten Knoten an: Geht er links-links oder rechts-rechts, genügt eine einfache Rotation. Bei links-rechts oder rechts-links braucht es eine doppelte."
+more = "Merkhilfe: gerade Linie → einfach, Knick → doppelt. Es zählen die ersten zwei Schritte ab dem unbalancierten Knoten."
+example_figure = "rotation"
+
+[[questions]]
+id = 270
+topic = "B-Bäume"
+difficulty = "mittel"
+question = "Was macht man, wenn ein Knoten in einem B-Baum «überläuft»?"
+answer = "Den Knoten teilen und den mittleren Wert nach oben geben."
+more = "Die kleineren Werte bilden den linken, die grösseren den rechten Knoten. Läuft dadurch der Elternknoten über, wiederholt man das dort."
+example_figure = "bsplit"
+
+[[questions]]
+id = 271
+topic = "B-Bäume"
+difficulty = "mittel"
+question = "Was ist ein B-Baum der Ordnung k?"
+answer = '''
+Ein vollständig balancierter Baum mit Ordnungskriterium und Ordnung k:
+- Jeder Knoten hat max. k Kinder und enthält max. k−1 Schlüssel
+- Jeder Knoten (ausser der Wurzel) enthält mind. (k−1)/2 (abgerundet) Schlüssel
+- Ein Knoten mit x−1 Schlüsseln, der nicht Blatt ist, hat genau x Kinder
+- Alle Blätter stehen auf gleicher Stufe'''
+more = "Achtung, es gibt zwei Definitionen: Teilweise heisst Ordnung k auch, dass ein Knoten k bis 2k Schlüssel und max. 2k+1 Kinder hat. Am besten zuerst sagen, welche man verwendet."
+
+[[questions]]
+id = 272
+topic = "B-Bäume"
+difficulty = "mittel"
+question = "Wie wird die Höhe eines B-Baumes erhöht?"
+answer = "Ein Blattknoten läuft über, dann jeweils auch sein Elternknoten, bis zur Wurzel. Wird die Wurzel geteilt, entsteht eine neue Wurzel: Der Baum wächst an der Wurzel."
+more = "Darum bleiben alle Blätter immer auf gleicher Stufe. Binäre Suchbäume wachsen dagegen an den Blättern."
+
+[[questions]]
+id = 273
+topic = "B-Bäume"
+difficulty = "mittel"
+question = "Wie funktioniert Einfügen in einem B-Baum?"
+answer = "Passenden Blattknoten suchen und dort einfügen. Bei Überlauf den Knoten in zwei Teile spalten und das mittlere Element in den Elternknoten einfügen, eventuell immer weiter nach oben."
+more = "Beispiel mit max. 4 Schlüsseln pro Knoten: In 10 20 30 40 wird 50 eingefügt."
+example_figure = "bsplit"
+
+[[questions]]
+id = 274
+topic = "B-Bäume"
+difficulty = "schwierig"
+question = "Wie viele Knoten (Pages) hat ein B-Baum der Ordnung k und Höhe h höchstens?"
+answer = '''
+Mit maximal m Kindern pro Knoten: 1 + m + m² + … + m^(h−1) = (m^h − 1) / (m − 1).
+- Musterlösung, m = 2k+1: ((2k+1)^h − 1) / 2k
+- Definition «max. k Kinder», m = k: (k^h − 1) / (k − 1)'''
+more = "Jede Ebene hat m Mal so viele Knoten wie die darüber (geometrische Reihe)."
+example = '''
+max. 5 Kinder, Höhe 3:
+1 + 5 + 25 = 31 = (5³ - 1) / 4'''
+fix = "Das Excel verwendet hier die Definition «max. 2k Schlüssel, 2k+1 Kinder». Bei der Frage «Was ist ein B-Baum der Ordnung k?» steht dagegen max. k Kinder. In der Prüfung die gewählte Definition nennen."
+
+[[questions]]
+id = 275
+topic = "B-Bäume"
+difficulty = "einfach"
+question = "Wofür werden B-Bäume in der Praxis eingesetzt?"
+answer = "Filesysteme, Datenbanken."
+more = "Ein Knoten entspricht einem Block (Page) auf der Disk. Viele Schlüssel pro Knoten ergeben einen sehr flachen Baum, also wenige langsame Diskzugriffe."
+
+[[questions]]
+id = 276
+topic = "B-Bäume"
+difficulty = "mittel"
+question = "Erklären Sie was ein 2-3-4 Baum ist."
+answer = "Ein 2-3-4-Baum ist ein Spezialfall des B-Baums (mit Ordnung 4), in dem jeder Knoten zwei, drei oder maximal vier Kinder besitzt."
+more = "Knoten enthalten also 1, 2 oder 3 Schlüssel. Alle Blätter liegen auf gleicher Höhe, Suchen und Einfügen sind O(log n)."
+example = '''
+2er-Knoten  [ 5 ]        2 Kinder
+3er-Knoten  [ 5 | 8 ]    3 Kinder
+4er-Knoten  [ 3 | 5 | 8 ] 4 Kinder'''
+
+[[questions]]
+id = 277
+topic = "B-Bäume"
+difficulty = "mittel"
+question = "Erklären Sie was ein Rot-Schwarz-Baum ist."
+answer = "Eine Darstellung des 2-3-4-Baums, bei der Knoten mit 2 oder mehr Schlüsseln durch kleine Binärbäume implementiert werden."
+more = '''
+Rote Knoten gehören zum selben 2-3-4-Knoten wie ihr Elternknoten. Regeln:
+- Jeder Knoten ist rot oder schwarz, die Wurzel ist schwarz
+- Ein roter Knoten hat keine roten Kinder
+- Jeder Pfad von einem Knoten zu den null-Blättern enthält gleich viele schwarze Knoten
+Damit ist die Höhe höchstens 2 · log₂(n+1), alle Operationen sind O(log n). Etwas weniger streng balanciert als AVL, dafür weniger Rotationen.'''
+
+[[questions]]
+id = 278
+topic = "B-Bäume"
+difficulty = "schwierig"
+question = "Welche Java-Klassen verwenden Rot-Schwarz-Bäume?"
+answer = "`TreeSet` und `TreeMap`: geordnete Sets bzw. Dictionaries."
+more = "Auch `HashMap` nutzt seit Java 8 Rot-Schwarz-Bäume, wenn ein Bucket zu viele Kollisionen hat."
+
+[[questions]]
+id = 300
+topic = "Graphen"
+difficulty = "schwierig"
+question = "Sie haben einen ungerichteten Graphen mit vorgegebenen Kanten. Finden Sie eine geschlossene Tour (Anfangsknoten = Zielknoten), bei der jede Kante genau einmal genommen wird, oder begründen Sie, warum es keine solche Tour geben kann."
+figure = "euler"
+answer = "Es gibt keine solche Tour, weil es Knoten mit ungeradem Grad gibt."
+more = '''
+A und B haben Grad 3, C und D Grad 2. Eine Eulertour gibt es genau dann, wenn der Graph zusammenhängend ist und alle Knoten geraden Grad haben: Man muss jeden Knoten gleich oft betreten wie verlassen.
+Genau zwei ungerade Knoten erlauben aber einen offenen Eulerweg, z.B. A-B-C-A-D-B.'''
+
+[[questions]]
+id = 301
+topic = "Graphen"
+difficulty = "einfach"
+question = "Was ist Breitensuche? Was ist Tiefensuche?"
+answer = '''
+Breitensuche: erst alle Nachfolger eines Knotens besuchen, dann deren Nachfolger.
+Tiefensuche: erst die Nachfolger der Nachfolger, dann weitere Nachfolger.'''
+more = "Breitensuche verwendet eine Queue und findet Wege mit den wenigsten Kanten. Tiefensuche verwendet einen Stack oder Rekursion. Besuchte Knoten markieren, sonst droht bei Zyklen eine Endlosschleife. Beide O(|V| + |E|)."
+example = '''
+BFS(start)
+   queue.enqueue(start); markiere start
+   while queue nicht leer
+      v = queue.dequeue()
+      for each Nachbar w von v
+         if w nicht markiert
+            markiere w; queue.enqueue(w)'''
+
+[[questions]]
+id = 302
+topic = "Graphen"
+difficulty = "einfach"
+question = "Zählen Sie ein paar Eigenschaften von Graphen auf."
+answer = "Gerichtet/ungerichtet, gewichtet, zusammenhängend (verbunden), vollständig, zyklisch/azyklisch, dicht oder dünn (licht), Pfade."
+more = "Vollständig: jeder Knoten ist mit jedem verbunden. Dicht: Kantenzahl nahe am Maximum. Ein Baum ist ein zusammenhängender, azyklischer Graph."
+
+[[questions]]
+id = 303
+topic = "Graphen"
+difficulty = "mittel"
+question = "Wie viele Kanten hat ein vollständiger (kompletter) ungerichteter Graph mit n Knoten?"
+answer = "n · (n − 1) / 2"
+more = "Jeder der n Knoten ist mit n − 1 anderen verbunden. So zählt man jede Kante doppelt, darum durch 2. Beispiel n = 4: 6 Kanten. Gerichtet wären es n · (n − 1)."
+
+[[questions]]
+id = 304
+topic = "Graphen"
+difficulty = "schwierig"
+question = '''
+Was berechnet der Algorithmus von Dijkstra? Wie funktioniert er?
+Wieso ist das ein Beispiel für einen Greedy-Algorithmus?'''
+answer = '''
+Er berechnet den kürzesten Pfad von einem Startknoten zu einem (oder allen) übrigen Knoten. Knoten für Knoten prüft er, ob der Weg über den aktuellen Knoten kürzer ist als der bisherige.
+Greedy: Er wählt immer den noch offenen Knoten mit der aktuell kleinsten Distanz und ändert diese Wahl nie mehr.'''
+more = "Funktioniert nur mit nicht negativen Gewichten. Mit PriorityQueue (Heap): O((|V| + |E|) · log |V|)."
+example = '''
+dist[start] = 0, alle anderen = ∞
+PriorityQueue Q mit start
+while Q nicht leer
+   v = Knoten mit kleinster dist
+   for each Kante v → w mit Gewicht g
+      if dist[v] + g < dist[w]
+         dist[w] = dist[v] + g
+         vorgänger[w] = v'''
+
+[[questions]]
+id = 305
+topic = "Graphen"
+difficulty = "einfach"
+question = "Was ist eine Adjazenzmatrix?"
+answer = "Eine Graph-Repräsentation mit einem Eintrag für je zwei Knoten."
+more = "n × n-Matrix: Eintrag (i, j) ist 1 (oder das Gewicht), wenn es eine Kante von i nach j gibt. Kantentest O(1), Speicher O(n²). Bei ungerichteten Graphen symmetrisch. Gut für dichte Graphen."
+example = '''
+     A B C
+A    0 1 1
+B    0 0 1      A→B, A→C, B→C
+C    0 0 0'''
+
+[[questions]]
+id = 306
+topic = "Graphen"
+difficulty = "einfach"
+question = "Was ist eine Adjazenzliste?"
+answer = "Eine Graph-Repräsentation, die je Knoten eine Liste der verbundenen Knoten speichert."
+more = "Speicher O(|V| + |E|), gut für dünne Graphen. Nachbarn durchlaufen ist schnell, der Kantentest dauert länger als in der Matrix."
+example = '''
+A: B, C
+B: C          A→B, A→C, B→C
+C: –'''
+
+[[questions]]
+id = 307
+topic = "Graphen"
+difficulty = "mittel"
+question = "Betrachten Sie den gerichteten gewichteten Graphen. Bestimmen Sie den maximalen Fluss von A nach H."
+figure = "fluss"
+answer = "12.5"
+more = "Von A geht nur die Kante A→B mit Kapazität 12.5 weg, mehr kann nie fliessen (Engpass, minimaler Schnitt). Erreicht wird das z.B. über A→B→G→H, denn 19.3 und 19.9 sind beide grösser als 12.5."
+
+[[questions]]
+id = 308
+topic = "Graphen"
+difficulty = "schwierig"
+question = "Was bestimmt der Algorithmus von Ford und Fulkerson und wie funktioniert er?"
+answer = "Er bestimmt den maximalen Fluss zwischen zwei Knoten (Quelle und Senke) in einem gewichteten Graphen. Dazu führt er zwei zusätzliche Graphen: den vorläufigen Fluss und den Restfluss (Residualgraph). Iterativ werden Restflüsse auf den vorläufigen Fluss übertragen, bis nichts mehr übertragen werden kann."
+more = "Pro Runde: Im Residualgraphen einen Pfad von der Quelle zur Senke suchen, das kleinste Restgewicht auf dem Pfad bestimmen, um diesen Wert erhöhen. Rückwärtskanten im Residualgraphen erlauben, frühere Entscheide zu korrigieren."
+
+[[questions]]
+id = 309
+topic = "Graphen"
+difficulty = "einfach"
+question = "Gegeben sei der gerichtete Graph. Wie lautet die Reihenfolge der Knoten beim Durchlaufen des Graphen in Breitensuche, wenn man beim Knoten A beginnt?"
+figure = "fluss"
+answer = '''
+Je nach Reihenfolge der Nachbarn:
+- A, B, C, G, E, D, H, F
+- A, B, C, G, D, E, H, F
+- A, B, G, C, H, E, D, F
+- A, B, G, C, H, D, E, F'''
+more = "Ebene für Ebene: A | B | C, G | D, E, H | F. In der Prüfung am besten laut mit der Queue mitgehen."
+
+[[questions]]
+id = 310
+topic = "Graphen"
+difficulty = "mittel"
+question = "Welche Graphenrepräsentation würden Sie verwenden, um einen Graphen als Textfile zu speichern?"
+answer = "Adjazenzliste oder Knotenliste (eventuell Kantenliste), aber nicht die Adjazenzmatrix, da sie potenziell zu gross ist (quadratisch)."
+example = '''
+// Kantenliste: von nach gewicht
+A B 12.5
+B G 19.3
+B C 21.0'''
+
+[[questions]]
+id = 311
+topic = "Graphen"
+difficulty = "einfach"
+question = "Wie lautet die Definition eines ungerichteten (gerichteten, gewichteten) Graphen?"
+answer = '''
+Menge von Knoten und Menge von Kanten.
+- Ungerichtet: Kanten sind Mengen {u, v}
+- Gerichtet: Kanten sind Paare (u, v)
+- Gewichtet: Kanten haben Gewichte'''
+more = "Formal G = (V, E). Bei Paaren ist die Reihenfolge wichtig, bei Mengen nicht. Gewichte ordnet eine Funktion w: E → ℝ zu."
+
+[[questions]]
+id = 312
+topic = "Graphen"
+difficulty = "einfach"
+question = "Wie kann man einen ungerichteten Graphen als gerichteten Graphen repräsentieren?"
+answer = "Jede ungerichtete Kante wird durch zwei Kanten repräsentiert: hin und zurück"
+more = "Aus {A, B} werden A→B und B→A, bei Gewichten beide mit demselben Gewicht. Die Adjazenzmatrix ist dann symmetrisch."
+
+[[questions]]
+id = 313
+topic = "Graphen"
+difficulty = "einfach"
+question = "Was ist topologisches Sortieren?"
+answer = "Die Knoten eines gerichteten, azyklischen Graphen so in eine Reihe bringen, dass alle Pfeile nach rechts zeigen."
+more = "Anwendung: Abhängigkeiten, z.B. Build-Reihenfolge oder Modulvoraussetzungen. Algorithmus: wiederholt einen Knoten ohne eingehende Kanten entnehmen und seine Kanten entfernen. Bei einem Zyklus gibt es keine Lösung, sonst oft mehrere."
+example = '''
+Socken → Schuhe, Hose → Schuhe, Hose → Gurt
+
+Socken, Hose, Schuhe, Gurt   // eine gültige Lösung'''
+
+[[questions]]
+id = 314
+topic = "Graphen"
+difficulty = "mittel"
+question = "Was ist das Traveling Salesman Problem? Was ist der Aufwand zur Bestimmung des kürzesten Weges und wie könnte man das Problem näherungsweise lösen?"
+answer = '''
+Gesucht ist die kürzeste Rundreise, in der jede Stadt genau einmal besucht wird. Der Aufwand für die exakte Lösung (alle Reihenfolgen) ist O(n!).
+Näherung (greedy):
+- Kanten nach Kosten sortieren
+- Billigste Kante wählen, so dass kein vorzeitiger Zyklus entsteht und kein Knoten mehr als 2 Kanten hat
+Aufwand O(n² · log(n²)).'''
+more = "Alternativen: immer zur nächsten unbesuchten Stadt gehen (Nearest Neighbour), Simulated Annealing oder genetische Algorithmen. Alle liefern gute, aber nicht garantiert optimale Lösungen."
+
+[[questions]]
+id = 400
+topic = "Sortieren"
+difficulty = "einfach"
+question = "Wie funktioniert Bubblesort? Was ist die Laufzeit, und warum?"
+answer = "Benachbarte Elemente werden paarweise verglichen und vertauscht, wenn sie falsch stehen. Laufzeit O(n²). Bubblesort kann vorsortierte Arrays gut erkennen."
+more = "Nach jedem Durchlauf steht das nächstgrösste Element am richtigen Platz. (n−1) + (n−2) + … + 1 = n(n−1)/2 Vergleiche, also O(n²). Gibt es in einem Durchlauf keine Vertauschung, ist man fertig: Best Case O(n). Stabil, in place."
+example = '''
+5 1 4 2
+1 4 2 5    1. Durchlauf
+1 2 4 5    2. Durchlauf'''
+
+[[questions]]
+id = 401
+topic = "Sortieren"
+difficulty = "einfach"
+question = "Wie funktioniert Insertionsort?"
+answer = "Das nächste Element wird an der passenden Stelle im sortierten Teil eingefügt."
+more = "Wie Karten in der Hand sortieren: Grössere Elemente rutschen nach rechts, bis der Platz stimmt. Worst Case O(n²), vorsortiert O(n). Stabil, in place, gut für kleine oder fast sortierte Arrays."
+example = '''
+5 | 1 4 2
+1 5 | 4 2
+1 4 5 | 2
+1 2 4 5 |'''
+
+[[questions]]
+id = 402
+topic = "Sortieren"
+difficulty = "einfach"
+question = "Wie funktioniert Selectionsort?"
+answer = "Das kleinste Element des unsortierten Bereichs wählen und ans Ende des sortierten Bereichs stellen."
+more = "Immer O(n²) Vergleiche, auch wenn das Array schon sortiert ist. Dafür höchstens n−1 Vertauschungen."
+example = '''
+5 1 4 2
+1 | 5 4 2    1 mit 5 getauscht
+1 2 | 4 5    2 mit 5 getauscht
+1 2 4 | 5'''
+
+[[questions]]
+id = 403
+topic = "Sortieren"
+difficulty = "mittel"
+question = "Wie ist die Laufzeit von Bubblesort bei absteigend oder aufsteigend sortierter Folge?"
+answer = "Aufsteigend sortieren: aufsteigend vorsortiert O(n), absteigend vorsortiert O(n²) (Worst Case)."
+more = "O(n) gilt nur, wenn man abbricht, sobald ein Durchlauf ohne Vertauschung war. Absteigend muss jedes Paar einmal vertauscht werden: n(n−1)/2 Mal."
+
+[[questions]]
+id = 404
+topic = "Sortieren"
+difficulty = "sehr schwierig"
+question = "Eine Folge von Zahlen die aufsteigend sortiert werden soll, ist bereits absteigend sortiert. Wie viele Vergleiche und Vertauschungen brauchen Bubblesort und Selectionsort?"
+answer = "Beide brauchen O(n²) Vergleiche. Selectionsort braucht aber nur linear viele Vertauschungen, Bubblesort quadratisch viele."
+more = "Vergleiche: bei beiden n(n−1)/2. Vertauschungen: Bubblesort ebenfalls n(n−1)/2, Selectionsort höchstens n−1."
+example = '''
+n = 5, Folge 5 4 3 2 1
+               Vergleiche  Vertauschungen
+Bubblesort     10          10
+Selectionsort  10          2 (max. n-1 = 4)'''
+
+[[questions]]
+id = 405
+topic = "Sortieren"
+difficulty = "mittel"
+question = '''
+Bei Distributionsort kann es u.U. notwendig sein, die Schlüssel noch auf Array-Indizes abzubilden.
+Beim Hashing ergibt sich dasselbe Problem. Trotzdem kann man bei Distributionsort keine
+Hashfunktion verwenden, um das Problem zu lösen. Wieso nicht?'''
+answer = "Die Hashwerte lassen nicht mehr auf die Grösse schliessen."
+more = "Distributionsort braucht eine Abbildung, die die Ordnung erhält: aus a < b muss index(a) ≤ index(b) folgen. Eine Hashfunktion streut die Schlüssel absichtlich. Zudem können bei Kollisionen verschiedene Schlüssel vermischt werden."
+
+[[questions]]
+id = 406
+topic = "Sortieren"
+difficulty = "mittel"
+question = '''
+Welche Eigenschaften hat Selectionsort?
+- stabil (Sortierung bleibt erhalten)?
+- in place / in situ (zusätzliche Speicherbedarf ist unabhängig von der Anzahl der zu sortierenden Elemente)?
+- Laufzeit?'''
+answer = '''
+- Stabil: nur, wenn man die Elemente verschiebt statt vertauscht
+- In place: ja, aber mit einfachem Vertauschen instabil
+- Laufzeit O(n²), da man n, n−1, n−2 … Elemente durchsucht'''
+more = "Stabil wird es, wenn man das gefundene Element an die Zielposition setzt und die Elemente dazwischen um eins nach rechts rutschen lässt. Das kostet mehr Kopieraufwand."
+example = '''
+2a 2b 1     1 mit 2a vertauschen
+1 2b 2a     2b steht jetzt vor 2a: instabil'''
+
+[[questions]]
+id = 407
+topic = "Sortieren"
+difficulty = "einfach"
+question = "Wie funktioniert Quicksort?"
+answer = "Pivot-Element wählen, Array so aufteilen, dass links alles kleiner und rechts alles grösser als das Pivot ist, dann beide Teile rekursiv sortieren."
+more = "Divide-and-Conquer: Die Arbeit passiert beim Aufteilen (Partitionieren). Average O(n log n), Worst Case O(n²). In place (Stack für die Rekursion), nicht stabil."
+example = '''
+5 2 8 1 9 3     Pivot 5
+2 1 3 | 5 | 8 9
+1 2 3 | 5 | 8 9'''
+
+[[questions]]
+id = 408
+topic = "Sortieren"
+difficulty = "mittel"
+question = "Warum ist die Worst-Case-Laufzeit von Quicksort quadratisch?"
+answer = "Weil man im schlechtesten Fall immer nur ein Element abspaltet und dann etwa n Schritte mit n, n−1, n−2 … Operationen braucht."
+more = "Summe: n + (n−1) + … + 1 = n(n+1)/2 = O(n²). Das passiert, wenn das Pivot immer das kleinste oder grösste Element ist. Die Rekursion ist dann n tief statt log n."
+
+[[questions]]
+id = 409
+topic = "Sortieren"
+difficulty = "schwierig"
+question = "Wie beeinflusst bei Quicksort die Wahl des Pivotelements das Laufzeitverhalten, wenn das Array schon sortiert ist?"
+answer = "Immer erstes Element als Pivot: O(n²). Zufälliges Pivot oder Median-of-3: O(n log n)."
+more = "Im sortierten Array ist das erste Element das kleinste, eine Seite bleibt also immer leer. Das mittlere Element wäre hier ideal. Beim zufälligen Pivot ist O(n log n) der Erwartungswert, O(n²) bleibt theoretisch möglich."
+
+[[questions]]
+id = 410
+topic = "Sortieren"
+difficulty = "mittel"
+question = '''
+Welches Charakteristikum von Quicksort ist dafür verantwortlich, dass seine Worst-Case-Performance nicht besser sein kann als O(n log n)?
+Wieso ist es überhaupt möglich, dass Distribution Sort eine Chance auf eine bessere Performance als O(n log n) hat?'''
+answer = '''
+Quicksort sortiert durch Vergleichen von Elementen. Selbst wenn jedes Mal ideal halbiert wird, braucht es log n Durchläufe mit je etwa n Vergleichen.
+Distributionsort vergleicht keine Elemente miteinander, sondern legt sie direkt nach Schlüssel ab.'''
+more = "Allgemein gilt für jedes vergleichsbasierte Verfahren im Worst Case mindestens n log n: Es gibt n! Reihenfolgen, ein Vergleich halbiert höchstens die Möglichkeiten, also braucht es log₂(n!) ≈ n log n Vergleiche. Distributionsort braucht O(n + m) bei m möglichen Schlüsselwerten."
+
+[[questions]]
+id = 411
+topic = "Sortieren"
+difficulty = "mittel"
+question = "Welchen Sortieralgorithmus würden Sie nehmen, wenn Sie die Einträge in einer Datei sortieren wollen, die nicht komplett in den Hauptspeicher passt?"
+answer = "Externer Mergesort"
+more = "Datei in Blöcke teilen, die in den Speicher passen, jeden Block intern sortieren und zurückschreiben. Dann die sortierten Blöcke mischen: Dafür braucht man immer nur die vordersten Elemente im Speicher. Merge liest sequenziell, das passt gut zu Disks."
+
+[[questions]]
+id = 412
+topic = "Sortieren"
+difficulty = "einfach"
+question = "Was bedeutet es, wenn ein Sortieralgorithmus stabil ist?"
+answer = "Elemente mit gleichem Schlüssel behalten ihre ursprüngliche Reihenfolge: Steht Element i vor Element j und haben beide den gleichen Schlüssel, gilt das auch nach dem Sortieren."
+more = '''
+Wichtig beim Sortieren nach mehreren Kriterien: zuerst nach Vorname, dann stabil nach Nachname.
+Stabil: Bubble-, Insertion-, Mergesort. Nicht stabil: Quicksort, Heapsort.'''
+
+[[questions]]
+id = 413
+topic = "Sortieren"
+difficulty = "einfach"
+question = "Wie funktioniert der interne Merge-Sort-Algorithmus mit einem Array? Welches ist der Aufwand?"
+answer = "Array halbieren, beide Hälften rekursiv sortieren, dann die zwei sortierten Hälften zusammenmischen. Aufwand O(n log n)."
+more = "Mischen: immer das kleinere der beiden vordersten Elemente übernehmen, O(n) pro Ebene. Es gibt log₂ n Ebenen. Auch im Worst Case O(n log n). Stabil, braucht aber O(n) zusätzlichen Speicher."
+example = '''
+5 2 8 1
+5 2 | 8 1        teilen
+2 5 | 1 8        Hälften sortiert
+1 2 5 8          mischen'''
+
+[[questions]]
+id = 500
+topic = "Algorithmenmuster"
+difficulty = "mittel"
+question = '''
+Das acht-Damen-Problem bezeichnet das Problem, acht Damen auf einem Schachbrett so anzuordnen, dass sich je zwei Damen nicht bedrohen.
+Beschreiben Sie, wie Sie dieses Problem mit Backtracking lösen würden. (Hinweis: Ein Schachbrett besteht aus 8 x 8 quadratischen Feldern, die in acht Zeilen zu je acht Feldern angeordnet sind. Eine Dame, die auf Feld F steht, bedroht alle Felder in derselben Zeile, in derselben Spalte und auf den beiden Diagonalen, die durch F gehen.)'''
+answer = "Spalte für Spalte vorgehen: Dame in der ersten Spalte aufs erste Feld setzen, dann in der nächsten Spalte alle Felder probieren, bis keine Bedrohung mehr besteht. Passt in einer Spalte kein Feld mehr, geht man eine Spalte zurück und probiert dort das nächste Feld."
+more = "Kern von Backtracking: Teillösung schrittweise ausbauen, bei einer Sackgasse den letzten Schritt rückgängig machen. Es gibt 92 Lösungen."
+example = '''
+boolean solve(int spalte)
+   if spalte = 8 return true
+   for zeile = 0 .. 7
+      if sicher(zeile, spalte)
+         setze Dame
+         if solve(spalte + 1) return true
+         entferne Dame      // backtrack
+   return false'''
+
+[[questions]]
+id = 501
+topic = "Algorithmenmuster"
+difficulty = "schwierig"
+question = "Wie berechnet man die Levenshtein-Distanz?"
+answer = "Mit dynamischer Programmierung: In einer Tabelle ist jede Zelle das Minimum aus den Werten links, oben und diagonal (diagonal zwei Fälle: gleicher Buchstabe oder ersetzen)."
+more = '''
+- Links + 1: einfügen
+- Oben + 1: löschen
+- Diagonal + 0 (gleich) oder + 1 (ersetzen)
+Erste Zeile und Spalte mit 0, 1, 2 … füllen. Das Resultat steht unten rechts. Aufwand O(n · m).'''
+example = '''
+      H A U S
+   0  1 2 3 4
+M  1  1 2 3 4
+A  2  2 1 2 3
+U  3  3 2 1 2
+S  4  4 3 2 1    → Distanz 1'''
+
+[[questions]]
+id = 502
+topic = "Algorithmenmuster"
+difficulty = "einfach"
+question = "Geben Sie ein oder zwei Beispiele an, die man mit Backtracking gut lösen kann."
+answer = "Labyrinth, Flussüberquerung, Spielprogrammierung."
+more = "Weitere: n-Damen-Problem, Sudoku, Springerproblem. Typisch: Eine Lösung entsteht aus vielen Einzelentscheiden, und Sackgassen erkennt man früh."
+
+[[questions]]
+id = 503
+topic = "Algorithmenmuster"
+difficulty = "mittel"
+question = "Wie kann man das Rucksack-Problem mit Brute-Force lösen? Laufzeit?"
+answer = "Alle zulässigen Bepackungen ausprobieren und die beste nehmen. Laufzeit exponentiell."
+more = "Jeder Gegenstand ist drin oder nicht: 2ⁿ Kombinationen, also O(2ⁿ). Schneller geht es mit Branch-and-Bound oder dynamischer Programmierung (O(n · Kapazität))."
+example = '''
+pack(i, frei)
+   if i = n return 0
+   ohne = pack(i+1, frei)
+   mit = 0
+   if gewicht[i] <= frei
+      mit = wert[i] + pack(i+1, frei - gewicht[i])
+   return max(ohne, mit)'''
+
+[[questions]]
+id = 504
+topic = "Algorithmenmuster"
+difficulty = "schwierig"
+question = "Wie funktioniert der Algorithmus Best-first-Search?"
+answer = "Für einen Entscheidungsbaum wird eine Bound-Funktion (obere oder untere Schranke) gebildet. Dann wird jeweils der vielversprechendste Ast zuerst untersucht. Ist sein korrekter Wert bestimmt, kann man entscheiden, ob weitere Äste untersucht werden müssen."
+more = "Die offenen Knoten liegen in einer PriorityQueue, sortiert nach Schranke. Gute Lösungen findet man so früh und kann viele Äste abschneiden (Pruning). Beispiele: Rucksackproblem, A*."
+
+[[questions]]
+id = 505
+topic = "Algorithmenmuster"
+difficulty = "schwierig"
+question = "Was ist Pruning (Synonyme: Abschneiden, Cutoff)?"
+answer = "Das «Abschneiden» eines Astes im Entscheidungsbaum: Ist eine bereits gefundene Lösung besser als die mit der Schranke b(v) geschätzte bestmögliche Lösung in diesem Teilbaum, muss man ihn nicht mehr betrachten."
+more = "Beispiel Rucksack: Beste Lösung bisher hat Wert 50, ein Ast kann laut Schranke höchstens 45 erreichen → abschneiden. Das Optimum geht dabei nicht verloren, sofern die Schranke korrekt ist."
+
+[[questions]]
+id = 506
+topic = "Algorithmenmuster"
+difficulty = "schwierig"
+question = "Was ist der A*-Algorithmus und wie funktioniert er?"
+answer = '''
+Er sucht den kürzesten Weg in einem gewichteten Graphen und ist ein Best-First-Search mit Lower-Bounding.
+Ausgehend vom aktuellen Knoten prüft er für die Nachbarn, ob es einen besseren Weg gibt, und wählt dann den nächsten Knoten. Knoten, die keine bessere Lösung mehr bringen können, fallen durch Pruning weg.'''
+more = '''
+Gewählt wird der Knoten mit dem kleinsten f(n) = g(n) + h(n):
+- g(n): bekannte Kosten vom Start bis n
+- h(n): geschätzte Restkosten bis zum Ziel, z.B. Luftlinie
+Überschätzt h nie, ist das Resultat optimal. Mit h = 0 ist A* genau Dijkstra.'''
+
+[[questions]]
+id = 507
+topic = "Algorithmenmuster"
+difficulty = "einfach"
+question = '''
+Was ist die Levenshtein-Distanz?
+Welche Operationen werden beachtet?'''
+answer = "Ein Mass für die Ähnlichkeit zweier Wörter. Operationen: insert, delete, change."
+more = "Es ist die minimale Anzahl Operationen, um ein Wort ins andere umzuwandeln. Anwendung: Rechtschreibprüfung, unscharfe Suche."
+example = '''
+HAUS → MAUS    1  (H durch M ersetzen)
+HAUS → AUS     1  (H löschen)'''
+
+[[questions]]
+id = 508
+topic = "Algorithmenmuster"
+difficulty = "mittel"
+question = "Welche Entwurfsmuster für Algorithmen kennen Sie?"
+answer = '''
+- Brute Force
+- Greedy
+- Backtracking
+- Divide-and-Conquer
+- Dynamische Programmierung
+- Lokale Suche
+- Random Sampling'''
+more = "Merkbeispiele: Brute Force → Rucksack, Greedy → Dijkstra, Backtracking → acht Damen, Divide-and-Conquer → Mergesort, dynamische Programmierung → Levenshtein, lokale Suche → Simulated Annealing, Random Sampling → Monte Carlo."
+
+[[questions]]
+id = 509
+topic = "Algorithmenmuster"
+difficulty = "einfach"
+question = '''
+Findet ein Greedy-Algorithmus immer eine optimale Lösung?
+Wenn nein, kennen Sie ein Beispiel?'''
+answer = "Nein. Greedy wählt immer die lokal beste Option, das muss global nicht optimal sein. Beispiel: Traveling Salesman."
+more = "Weiteres Beispiel ist die Geldrückgabe mit ungünstigen Münzen. Bei manchen Problemen ist Greedy aber beweisbar optimal: Dijkstra (nicht negative Gewichte) und Prim."
+example = '''
+Münzen 1, 3, 4   Betrag 6
+Greedy:   4 + 1 + 1   3 Münzen
+Optimal:  3 + 3       2 Münzen'''
+fix = "Das Excel nennt Dijkstra als Beispiel für «nicht optimal». Das stimmt nicht: Dijkstra und Prim finden immer die optimale Lösung. Passend ist nur Traveling Salesman."
+
+[[questions]]
+id = 510
+topic = "Algorithmenmuster"
+difficulty = "einfach"
+question = "Geben Sie ein Beispiel für einen Greedy-Algorithmus aus der Vorlesung."
+answer = "Dijkstra, Prim (minimaler Spannbaum), Greedy-Näherung für Traveling Salesman."
+more = "Prim: Vom Startknoten aus immer die billigste Kante nehmen, die einen neuen Knoten anschliesst."
+
+[[questions]]
+id = 511
+topic = "Algorithmenmuster"
+difficulty = "einfach"
+question = "Warum kann man nicht jedes Problem mit Brute-Force lösen?"
+answer = "Weil die Anzahl Möglichkeiten oft exponentiell oder noch schneller wächst (O(2ⁿ), O(n!)). Schon für kleine n dauert es viel zu lange."
+more = "Beispiel Traveling Salesman mit 20 Städten: 19!/2 ≈ 6 · 10¹⁶ Rundreisen. Bei einer Milliarde pro Sekunde sind das etwa 2 Jahre. Auch schnellere Hardware hilft kaum. Zudem kann der Lösungsraum unendlich gross sein."
+fix = "Im Excel fehlt hier eine Antwort, diese ist ergänzt."
+
+[[questions]]
+id = 512
+topic = "Algorithmenmuster"
+difficulty = "mittel"
+question = "Findet Backtracking immer eine optimale Lösung?"
+answer = "Ja, dauert aber potenziell lange."
+more = "Voraussetzung: Man sucht den ganzen (endlichen) Lösungsraum ab und merkt sich die beste Lösung. Bricht man bei der ersten gefundenen ab, ist sie gültig, aber nicht unbedingt optimal. Worst Case meist exponentiell."
+
+[[questions]]
+id = 513
+topic = "Algorithmenmuster"
+difficulty = "schwierig"
+question = "Erklären Sie kurz, was der Minmax-Algorithmus ist. Nennen Sie ein Beispiel, in welchem ein Minmax-Algorithmus eingesetzt wird."
+answer = "In einem Entscheidungsbaum, in dem ein Optimum gesucht wird, wird der Wert je Ebene abwechselnd maximiert und minimiert. Beispiel: Schach."
+more = "Für Spiele mit zwei Gegnern: Ich maximiere meinen Wert, der Gegner minimiert ihn. Die Blätter werden bewertet, die Werte wandern nach oben. Alpha-Beta-Pruning schneidet unnötige Äste ab."
+example = '''
+MAX            3
+             /   \
+MIN         3     2
+           / \   / \
+          3   5 2   9'''
+
+[[questions]]
+id = 514
+topic = "Algorithmenmuster"
+difficulty = "schwierig"
+question = "Wie funktionieren Las-Vegas-Algorithmen? Nennen Sie ein Beispiel."
+answer = "Der Zufall beeinflusst den Ablauf des Algorithmus. Sie liefern nie ein falsches Ergebnis. Beispiel: Quicksort mit zufälligem Pivot."
+more = "Zufällig ist nur die Laufzeit. Gegenstück Monte Carlo: Laufzeit fix, dafür kann das Ergebnis falsch oder ungenau sein."
+
+[[questions]]
+id = 515
+topic = "Algorithmenmuster"
+difficulty = "schwierig"
+question = "Wie funktionieren Monte-Carlo-Algorithmen? Nennen Sie ein Beispiel."
+answer = "Der Zufall bestimmt die Qualität des Ergebnisses. Sie lässt sich durch eine obere Schranke für die Fehlerwahrscheinlichkeit beschreiben. Beispiele: Berechnung von π oder eines Integrals."
+more = "Mehr Durchläufe machen das Ergebnis genauer. Weiteres Beispiel: Miller-Rabin-Primzahltest."
+example = '''
+treffer = 0
+for i = 1 .. n
+   x = random(0,1); y = random(0,1)
+   if x*x + y*y <= 1  treffer++
+pi ≈ 4 * treffer / n'''
+
+[[questions]]
+id = 516
+topic = "Algorithmenmuster"
+difficulty = "sehr schwierig"
+question = "Wie funktionieren genetische Algorithmen? Nennen Sie ein Beispiel."
+answer = '''
+Die erste Generation von Lösungskandidaten wird (meist zufällig) erzeugt. Dann wiederholen, bis ein Abbruchkriterium erfüllt ist:
+- Evaluation: Jeder Kandidat erhält einen Fitnesswert
+- Selektion: Auswahl der Individuen für die Rekombination
+- Rekombination: Kombination der ausgewählten Individuen
+- Mutation: zufällige Veränderung der Nachfahren
+Beispiel: n-Damen-Problem.'''
+more = "Vorbild ist die Evolution. Mutation verhindert, dass man in einem lokalen Optimum stecken bleibt. Das Optimum ist nicht garantiert."
+
+[[questions]]
+id = 517
+topic = "Algorithmenmuster"
+difficulty = "sehr schwierig"
+question = "Wie funktioniert Simulated Annealing? Nennen Sie ein Beispiel."
+answer = '''
+- Start mit einer Initialkonfiguration
+- Wiederholt einen zufälligen Kandidaten aus der Nachbarschaft wählen
+- Mit der Kostenfunktion bewerten: Ist er besser, akzeptieren. Ist er schlechter, nur mit einer gewissen Wahrscheinlichkeit
+- Stoppen, wenn die Qualität reicht, keine Verbesserung mehr kommt oder die Zeit abgelaufen ist
+Beispiel: Traveling Salesman.'''
+more = "Die Wahrscheinlichkeit e^(−Δ/T) hängt von der Temperatur T ab: Am Anfang hoch (viel Ausprobieren), dann langsam abgekühlt (fast nur noch Verbesserungen). So entkommt man lokalen Optima. Vorbild ist das Abkühlen von Metall."
+fix = "Das Excel beschreibt nur, dass bessere Kandidaten akzeptiert werden. Das wäre einfaches Hill Climbing. Das Entscheidende ist, dass auch schlechtere manchmal akzeptiert werden."
+
+[[questions]]
+id = 518
+topic = "Algorithmenmuster"
+difficulty = "sehr schwierig"
+question = "Wie funktioniert dynamische Programmierung? Nennen Sie ein Beispiel."
+answer = "Ein Optimierungsproblem in Teilprobleme aufteilen und Zwischenresultate systematisch speichern. Beispiel: Berechnung der Fibonacci-Zahlen."
+more = "Lohnt sich, wenn sich Teilprobleme überlappen und die optimale Lösung aus optimalen Teillösungen besteht. Entweder bottom-up (Tabelle) oder top-down (Rekursion mit Memoization). Weitere Beispiele: Levenshtein, Rucksack."
+example = '''
+fib[0] = 0; fib[1] = 1
+for i = 2 .. n
+   fib[i] = fib[i-1] + fib[i-2]
+
+O(n) statt O(2ⁿ)'''
+
+[[questions]]
+id = 600
+topic = "Hashing"
+difficulty = "einfach"
+question = "Erklären Sie, was eine Hash-Table ist, und welches deren grundlegende Merkmale und Operationen sind."
+answer = "Eine Datenstruktur, die Elemente in einer Tabelle ablegt. Eine Hashfunktion berechnet aus dem Schlüssel den Index. Sie braucht eine ungefähre Grösse (Anzahl zu speichernder Elemente) und eine Hashfunktion."
+more = "Operationen `put`, `get`, `remove`: im Mittel O(1), im Worst Case O(n). Merkmale: keine Reihenfolge, Kollisionen müssen behandelt werden, der Füllgrad (Load Factor) bestimmt die Performance. Eine gute Hashfunktion ist schnell und verteilt gleichmässig."
+example = '''
+index = hash(key) mod tabellengrösse
+
+hash = key, Grösse 10:
+key 42 → Index 2
+key 17 → Index 7'''
+
+[[questions]]
+id = 601
+topic = "Hashing"
+difficulty = "mittel"
+question = "Was versteht man beim Hashing unter einer Kollision und warum muss es (in der Regel) Kollisionen geben?"
+answer = "Unterschiedliche Objekte haben den gleichen Hashwert, also denselben Platz in der Tabelle."
+more = "Es gibt meist viel mehr mögliche Schlüssel als Tabellenplätze, darum müssen sich einige einen Platz teilen (Schubfachprinzip). Lösungen: Separate Chaining (Liste pro Platz) oder Open Addressing (Sondieren)."
+example = '''
+hash = key mod 10
+key 12 → 2
+key 42 → 2    Kollision'''
+
+[[questions]]
+id = 602
+topic = "Hashing"
+difficulty = "schwierig"
+question = "Erklären Sie, warum trotz Kollisionen beim Hashing die Elemente wiedergefunden werden."
+answer = "Bei einer Kollision wird ein anderer Platz belegt. Dazu speichert man den echten Schlüssel mit und sondiert beim Wiederfinden gleich wie beim Speichern."
+more = "Beim Suchen vergleicht man den gespeicherten Schlüssel (`equals`): Stimmt er nicht, geht man zum nächsten Platz derselben Sondierungsfolge, bis man ihn findet oder auf einen leeren Platz trifft. Beim Chaining durchsucht man die Liste am Platz."
+
+[[questions]]
+id = 603
+topic = "Hashing"
+difficulty = "einfach"
+question = "Welches sind die Hauptunterschiede zwischen Hash-Tabellen und Listen, wenn ein konkretes Element in der Datenstruktur gesucht wird?"
+answer = "Hashtabellen ermöglichen schnellen Zugriff beim Nachschlagen. Bei Listen muss man die Liste durchlaufen, um ein bestimmtes Element zu finden."
+more = "Hashtabelle im Mittel O(1), Liste O(n). Dafür behält die Liste die Reihenfolge und erlaubt Duplikate."
+
+[[questions]]
+id = 604
+topic = "Hashing"
+difficulty = "einfach"
+question = "Erläutern Sie Unterschiede und Gemeinsamkeiten zwischen AVL-Trees und Hash-Tables."
+answer = '''
+Hashtabelle: braucht eine Hashfunktion und eine ungefähre Grösse, Elemente sind nicht geordnet.
+AVL-Baum: braucht keine Grössenschätzung und ordnet die Elemente mit Grösser/Kleiner-Vergleichen.'''
+more = "Gemeinsam: Beide speichern Elemente über einen Schlüssel und suchen, einfügen und löschen schnell. Hashtabelle im Mittel O(1), im Worst Case O(n). AVL-Baum immer O(log n), dafür sortiert."
+
+[[questions]]
+id = 605
+topic = "Hashing"
+difficulty = "einfach"
+question = "Skizzieren Sie quadratisches Probing beim Hashing. Wie geht man vor?"
+answer = "Bei einer Kollision freie Plätze im Abstand von 1, 4, 9, 16, 25 … suchen. Der Grund ist das Verhindern von Clustern."
+more = "Der Abstand gilt immer ab der ursprünglichen Position h: (h + i²) mod N. Lineares Sondieren (1, 2, 3 …) bildet zusammenhängende Cluster. Quadratisch findet man bei primer Tabellengrösse und Füllgrad unter 50% garantiert einen Platz."
+example = '''
+N = 11, h(key) = key mod 11
+belegt: 2, 3
+key 13 → h = 2       belegt
+(2 + 1) mod 11 = 3   belegt
+(2 + 4) mod 11 = 6   frei → einfügen'''
+
+[[questions]]
+id = 606
+topic = "Hashing"
+difficulty = "mittel"
+question = "Sie machen Hashing mit linearem oder quadratischem Sondieren. Sie rechnen damit, dass in Ihrer Hashtabelle mehrfach eingefügt, gelöscht und gesucht wird. Die Reihenfolge, in der das geschieht, kennen Sie nicht. Um den Eintrag in der Tabelle “map” am Index h zu löschen, schreiben Sie “map[h] = null”. Warum ist das falsch und was müssen Sie stattdessen tun?"
+answer = "Man kann die Sondierungskette unbeabsichtigt unterbrechen. Stattdessen muss man das Element als gelöscht markieren, damit hier weiter sondiert werden kann."
+more = "Die Markierung heisst auch Tombstone. Beim Suchen geht man darüber hinweg, beim Einfügen darf der Platz wieder verwendet werden."
+example = '''
+A und B haben beide Hash 2, linear sondiert:
+[ ][ ][A][B]
+map[2] = null:
+[ ][ ][ ][B]    Suche nach B: Platz 2 leer
+                → «nicht vorhanden», falsch!'''
+
+[[questions]]
+id = 607
+topic = "Hashing"
+difficulty = "sehr schwierig"
+question = '''
+Sie machen Hashing mit linearem oder quadratischem Sondieren.
+Sollten Sie den Füllgrad der Tabelle beim Löschen eines Elements nach unten korrigieren oder nicht? Warum?'''
+answer = "Nein. Der Füllgrad dient dazu, die Tabelle bei zu vielen Elementen neu zu organisieren. Cluster verschwinden durch Löschen nicht, weil die Plätze nur als gelöscht markiert werden. Darum zählt man gespeicherte und als gelöscht markierte Elemente zusammen."
+more = "Auch markierte Plätze verlängern die Suche. Würde man sie nicht zählen, könnte die Tabelle voller Markierungen sein, ohne je reorganisiert zu werden. Beim Rehashing fallen die Markierungen weg."
+
+[[questions]]
+id = 608
+topic = "Hashing"
+difficulty = "mittel"
+question = "Sie machen Hashing mit linearem oder quadratischem Sondieren. Sie haben in Ihrer Hashtabelle schon mehrfach Elemente eingefügt, gesucht und gelöscht. Nun treffen Sie beim Suchen eines Elements auf einen Eintrag in der Tabelle, der null ist. Was schliessen Sie hieraus?"
+answer = "Das gesuchte Element kann nicht vorhanden sein. Wäre es vorhanden, müsste es sich durch eine Folge von Sondierungen (auf nicht-null-Einträge) finden lassen."
+more = "Voraussetzung ist, dass gelöschte Elemente nur markiert und nicht auf null gesetzt werden. Beim Einfügen wäre das Element spätestens auf diesem freien Platz gelandet. Die Suche kann also abbrechen."
+
+[[questions]]
+id = 609
+topic = "Hashing"
+difficulty = "schwierig"
+question = "Erklären Sie wie Extendible Hashing funktioniert."
+answer = '''
+Für Hashtabellen, die nicht mehr in den Hauptspeicher passen: Man nutzt die Blockstruktur der Speichermedien.
+Ein Hashverzeichnis verweist auf die (externen) Blöcke. Als Index dient eine bestimmte Anzahl der letzten Bits des Schlüssels.
+Überlauf eines Blocks:
+- Lokale Tiefe < globale Tiefe: nur der Block wird gesplittet, seine lokale Tiefe steigt
+- Sonst: zuerst die globale Tiefe erhöhen, das Verzeichnis verdoppelt sich'''
+more = "Vorteil: Es muss nie die ganze Tabelle neu gehasht werden, nur der übergelaufene Block wird aufgeteilt. Suchen braucht nur einen Diskzugriff, wenn das Verzeichnis im Speicher liegt."
+example = '''
+globale Tiefe 2
+00 → Block A (lokal 2)
+01 → Block B (lokal 1)
+10 → Block C (lokal 2)
+11 → Block B (lokal 1)
+
+B voll: nur B in 01 und 11 aufteilen
+A voll: Verzeichnis auf 3 Bits verdoppeln'''
+
+[[questions]]
+id = 700
+topic = "Suchen"
+difficulty = "mittel"
+question = "Sie möchten in einem Text mit dem Knuth-Morris-Pratt-Algorithmus nach dem Muster ABCDEFGH suchen. Wie sieht die next-Tabelle aus? Begründen Sie."
+answer = "Alle Einträge sind 0 (je nach Variante −1), weil kein Präfix des Musters auch ein Suffix ist."
+more = "Die next-Tabelle sagt, wie weit man nach einem Mismatch im Muster zurückspringt. Hier kommt jeder Buchstabe nur einmal vor, man beginnt also immer wieder vorne im Muster. Der Textzeiger geht nie zurück, darum O(n + m)."
+example = '''
+Muster  A B C D E F G H
+next    0 0 0 0 0 0 0 0
+
+Zum Vergleich:
+Muster  A B A B C
+next    0 0 1 2 0'''
+
+[[questions]]
+id = 701
+topic = "Suchen"
+difficulty = "mittel"
+question = "Sie möchten in einem Text mit dem Knuth-Morris-Pratt-Algorithmus nach dem Muster BANANANANANANA suchen. Wie sieht die next-Tabelle aus? Begründen Sie."
+answer = "Alle Einträge sind 0 (je nach Variante −1), weil kein Präfix des Musters auch ein Suffix ist. Die Wiederholung von NA ist unerheblich, weil das B vom Anfang im Muster nicht erneut auftaucht."
+more = "Jedes Präfix beginnt mit B. Ein Suffix, das mit einem Präfix übereinstimmt, müsste also auch mit B beginnen."
+example = '''
+Muster  B A N A N A N A …
+next    0 0 0 0 0 0 0 0 …
+
+Aber: ANANAS
+Muster  A N A N A S
+next    0 0 1 2 3 0'''
+
+[[questions]]
+id = 702
+topic = "Suchen"
+difficulty = "sehr schwierig"
+question = '''
+Gegeben sei eine unsortierte verkettete Liste von int-Werten. Gegeben seien die beiden Methoden search1() und search2(). Beide Methoden suchen eine Zahl x in der Liste l und geben eine Referenz auf das erste gefundene Listenelement zurück, wenn x gefunden wurde und null sonst.
+(Wenn Ihnen die Bedeutung der Methoden getFirst(), getNext(), getValue(), appendAtEnd() oder remove() nicht klar ist, dürfen Sie fragen.)
+
+Nehmen Sie an, dass die Operationen getFirst(), getNext(), getValue(), appendAtEnd() und remove() in O(1) Zeit ablaufen. Nehmen Sie weiter an, dass Nebenläufigkeit für die Korrektheit der Methoden keine Rolle spielt.
+
+Angenommen, Sie haben es in Ihrer Anwendung mit besonders langen Listen zu tun, in denen sie häufig nach Werten suchen müssen. Welche der beiden Methoden verwenden Sie? Begründen Sie.'''
+code = '''
+public ListItem search1(IntegerList l, int x) {
+   ListItem p = l.getFirst();
+    while (p != null && p.getValue() != x) {
+     p = p.getNext();
+   }
+   return p;
+ }
+
+public ListItem search2(IntegerList l, int x) {
+   ListItem s = l.appendAtEnd(x);
+   ListItem p = l.getFirst();
+    while (p.getValue() != x) {
+     p = p.getNext();
+   }
+   ListItem ret = p == s ? null : p;
+   l.remove(s);
+   return ret;
+}'''
+answer = "`search2()`: In der Hauptschleife von `search1()` werden zwei Vergleiche gemacht, in der von `search2()` nur einer. Bei sehr langen Listen ist `search2()` etwa doppelt so schnell."
+more = "Trick: Das gesuchte Element wird als Wächter (Sentinel) am Ende angehängt, darum findet die Schleife es sicher und der null-Test entfällt. Die Komplexität bleibt bei beiden O(n), nur der konstante Faktor sinkt. In der Praxis kann der Gewinn kleiner sein."
+
+[[questions]]
+id = 703
+topic = "Suchen"
+difficulty = "einfach"
+question = "Was ist ein invertierter Index?"
+answer = "Eine Indexdatenstruktur, die vom Inhalt (z.B. Wörter oder Zahlen) auf die Positionen in einem oder mehreren Dokumenten abbildet."
+more = "Wie das Stichwortverzeichnis im Buch. Grundlage von Suchmaschinen: Für mehrere Suchwörter schneidet man die Trefferlisten."
+example = '''
+Dok 1: "Hund und Katze"
+Dok 2: "Katze schläft"
+
+hund    → 1
+katze   → 1, 2
+schläft → 2'''
+
+[[questions]]
+id = 704
+topic = "Suchen"
+difficulty = "einfach"
+question = "Wie funktioniert die Trigramm-Suche?"
+answer = "Die zu durchsuchenden Wörter und das Suchwort werden in Gruppen von 3 Buchstaben unterteilt. Dann bestimmt man, welche Wörter am meisten Übereinstimmungen haben."
+more = "Fehlertolerant und sprachunabhängig: Ein Tippfehler zerstört nur wenige Trigramme."
+example = '''
+BAUM   → BAU, AUM
+BAUER  → BAU, AUE, UER
+gemeinsam: BAU'''
+
+[[questions]]
+id = 705
+topic = "Suchen"
+difficulty = "einfach"
+question = "Wie funktioniert die phonetische Suche (Soundex)?"
+answer = "Ein Wort wird durch einen Code dargestellt: erster Buchstabe plus drei Ziffern, z.B. «K523». Die Ziffern werden (sprachabhängig) aufgrund der nachfolgenden Buchstaben anhand einer Tabelle festgelegt."
+more = "Ähnlich klingende Wörter erhalten denselben Code. Vokale fallen weg, ähnlich klingende Konsonanten haben dieselbe Ziffer, gleiche Ziffern hintereinander zählen einmal, der Rest wird mit 0 aufgefüllt."
+example = '''
+Meier, Maier, Meyer → M600
+Robert, Rupert      → R163'''
+
+[[questions]]
+id = 800
+topic = "Java"
+difficulty = "einfach"
+question = "Erklären Sie die Java-Interfaces Comparable und Comparator."
+answer = '''
+Comparable: Die Klasse selbst implementiert `compareTo()`.
+Comparator: Ein oder mehrere separate Comparator-Objekte führen den Vergleich mit `compare()` aus.'''
+more = "Comparable legt die eine natürliche Ordnung fest, mit Comparator sind beliebig viele Sortierungen möglich, auch für fremde Klassen. Rückgabe: negativ (kleiner), 0 (gleich), positiv (grösser)."
+example = '''
+class Person implements Comparable<Person> {
+   public int compareTo(Person o) {
+      return name.compareTo(o.name);
+   }
+}
+
+list.sort(Comparator.comparing(p -> p.age));'''
+
+[[questions]]
+id = 801
+topic = "Java"
+difficulty = "mittel"
+question = "Erklären Sie kurz die Collections-Klasse von Java sowie ein, zwei Methoden der Klasse."
+answer = "Eine Sammlung von (statischen) Methoden für Collections: sort, swap, binarySearch, copy, reverse, rotate, replaceAll, min, max, fill."
+more = "Nicht verwechseln mit dem Interface `Collection`, der Basis von List, Set und Queue."
+example = '''
+Collections.sort(list);           // sortieren
+Collections.max(list);            // grösstes Element
+Collections.binarySearch(list, 5); // sortiert!'''
+
+[[questions]]
+id = 802
+topic = "Java"
+difficulty = "mittel"
+question = "Bei welchen Java-Konstrukten können generische Typen (Typparameter) verwendet werden und an welcher Stelle im Code muss der Typparameter aufgeführt werden?"
+answer = "Bei Klassen und Interfaces (nach dem Klassen- bzw. Interfacenamen) sowie bei Methoden (vor dem Rückgabetyp)."
+example = '''
+class Box<T> { T value; }
+interface Stack<T> { void push(T x); }
+static <T> T first(List<T> list) {
+   return list.get(0);
+}'''
+
+[[questions]]
+id = 803
+topic = "Java"
+difficulty = "mittel"
+question = "Können in Java generische Methoden in nicht generischen Klassen verwendet werden?"
+answer = "Ja."
+more = "Der Typparameter gehört zur Methode, nicht zur Klasse. Beispiel aus dem JDK: `Collections.sort` in der nicht generischen Klasse `Collections`."
+example = '''
+class Util {               // nicht generisch
+   static <T> void swap(T[] a, int i, int j) {
+      T t = a[i]; a[i] = a[j]; a[j] = t;
+   }
+}'''
+
+[[questions]]
+id = 804
+topic = "Java"
+difficulty = "schwierig"
+question = "Erklären Sie kurz das Visitor-Pattern."
+answer = "Die eigentliche Verarbeitung der Daten liegt in ausgelagerten Methoden (Visitor). Der traversierenden Methode wird eine Referenz auf diesen Visitor übergeben."
+more = "Traversierung und Verarbeitung sind getrennt: Dieselbe Baumtraversierung kann ausgeben, summieren oder suchen, ohne dass man den Baum ändert."
+example = '''
+interface Visitor<T> { void visit(T value); }
+
+void inorder(Node<T> n, Visitor<T> v) {
+   if (n == null) return;
+   inorder(n.left, v);
+   v.visit(n.value);
+   inorder(n.right, v);
+}
+
+inorder(root, x -> System.out.println(x));'''
+
+[[questions]]
+id = 805
+topic = "Java"
+difficulty = "einfach"
+question = "Nennen Sie zwei Beispiele von Java-Klassen, welche Hashing verwenden."
+answer = "`HashMap`, `Hashtable`, `ConcurrentHashMap`."
+more = "Auch `HashSet` und `LinkedHashMap`. Schlüssel müssen `hashCode()` und `equals()` passend implementieren: Gleiche Objekte brauchen den gleichen Hashcode."
+
+[[questions]]
+id = 806
+topic = "Java"
+difficulty = "mittel"
+question = "Erklären Sie wie Regex funktioniert und geben Sie drei Beispiele für Metasymbole und wie diese funktionieren."
+answer = '''
+Ein Regex beschreibt ein Textmuster, mit dem man Text durchsucht oder prüft. Metasymbole haben eine besondere Bedeutung: `([{\^-$|]})?*+.`'''
+more = '''
+- `.` ein beliebiges Zeichen
+- `*` / `+` / `?` null oder mehr / eins oder mehr / null oder eins
+- `[abc]` eines der Zeichen, `[a-z]` ein Bereich
+- `^` / `$` Anfang / Ende
+- `|` Alternative, `\d` eine Ziffer
+Mit `\` hebt man die besondere Bedeutung auf, z.B. `\.` für einen Punkt.'''
+example = '''
+[A-Z][a-z]+     Hund, Katze
+\d{4}           8400 (vier Ziffern)
+colou?r         color, colour'''
+
+[[questions]]
+id = 807
+topic = "Java"
+difficulty = "mittel"
+question = "Wofür wird die Collator-Klasse in Java verwendet?"
+answer = "Für länderspezifische Vergleiche von Zeichenfolgen. Sie implementiert das Comparator-Interface und eignet sich für Such- und Sortierroutinen für Text."
+more = "`String.compareTo` vergleicht nur Unicode-Werte: «Äpfel» käme nach «Zebra». Der Collator sortiert «Ä» bei «A» ein."
+example = '''
+Collator c = Collator.getInstance(Locale.GERMAN);
+Collections.sort(namen, c);'''
+
+[[questions]]
+id = 808
+topic = "Java"
+difficulty = "mittel"
+question = "Welcher Sortieralgorithmus wird in der Java-Klasse Arrays angewendet, wenn ein Array von primitiven Typen sortiert werden soll?"
+answer = "In den meisten Fällen Dual-Pivot-Quicksort: Es werden drei statt zwei Teile gebildet (im Durchschnitt etwas schneller)."
+more = "Quicksort ist nicht stabil. Bei primitiven Typen ist das egal, weil man gleiche Werte nicht unterscheiden kann. Kleine Bereiche werden mit Insertionsort sortiert."
+example = '''
+p1 = 3, p2 = 7
+[ < 3 ] 3 [ 3 .. 7 ] 7 [ > 7 ]'''
+
+[[questions]]
+id = 809
+topic = "Java"
+difficulty = "mittel"
+question = "Welcher Sortieralgorithmus wird in der Java-Klasse Arrays angewendet, wenn ein Array von Objekten sortiert werden soll?"
+answer = "Ein stabiler, iterativer Mergesort."
+more = "Genauer: Timsort, eine Mischung aus Mergesort und Insertionsort, die bereits sortierte Abschnitte (Runs) nutzt. Worst Case O(n log n), vorsortiert O(n). Stabilität ist bei Objekten wichtig, weil gleiche Schlüssel zu verschiedenen Objekten gehören können."
+
+[[questions]]
+id = 810
+topic = "Java"
+difficulty = "schwierig"
+question = "Was ist das Java-Memory-Modell und wie sieht es aus?"
+answer = '''
+Das JMM abstrahiert vom physikalischen Memory-Modell. Es legt fest:
+- Wie und wann Threads Werte sehen, die andere Threads in gemeinsame Variablen geschrieben haben
+- Wie der Zugriff auf gemeinsame Variablen synchronisiert werden kann
+Jeder Thread hat einen eigenen Stack mit Call Stack und lokalen Variablen, auf den andere nicht zugreifen können. Objekte liegen im gemeinsamen Heap.'''
+more = "Lokale Referenzen liegen auf dem Stack, das Objekt dahinter im Heap. Darum können zwei Threads dasselbe Objekt ändern. Sichtbarkeit garantieren `volatile` und `synchronized` (happens-before)."
+example = '''
+Thread 1        Thread 2
+[Stack 1]       [Stack 2]
+      \           /
+      [   Heap   ]   gemeinsame Objekte'''
+
+[[questions]]
+id = 811
+topic = "Java"
+difficulty = "sehr schwierig"
+question = "Welche Probleme können entstehen, weil das Java-Memory-Modell und das Hardware-Memory-Modell nicht identisch sind?"
+answer = '''
+- Änderungen von Variablen sind eventuell nicht sichtbar, da sie erst im Cache oder Register stehen
+- Es können Race Conditions auftreten, wenn die Reihenfolge von Lesen und Schreiben wichtig ist'''
+more = "Die Hardware kennt Stack und Heap nicht: Beides kann in Registern, Cache oder RAM liegen. Lösung: `volatile` für die Sichtbarkeit, `synchronized`, Locks oder `AtomicInteger` gegen Race Conditions."
+example = '''
+counter++   // lesen, erhöhen, schreiben
+
+Thread 1 liest 5    Thread 2 liest 5
+schreibt 6          schreibt 6
+Ergebnis 6 statt 7'''
+
+[[questions]]
+id = 812
+topic = "Java"
+difficulty = "mittel"
+question = "Erklären Sie, was in Java ein Thread-Pool ist. Was ist der Unterschied zwischen einem Thread und einem Task?"
+answer = "Eine gewisse Anzahl einmalig gestarteter Threads, denen immer wieder neue Aufgaben (Tasks) übergeben werden. Eine Ausführungsstrategie bestimmt die Reihenfolge und gibt bessere Kontrolle über die Ressourcen."
+more = "Task: was zu tun ist (`Runnable`, `Callable`). Thread: wer es ausführt. Vorteil: Threads werden wiederverwendet, denn das Erzeugen ist teuer."
+example = '''
+ExecutorService pool = Executors.newFixedThreadPool(4);
+pool.submit(() -> System.out.println("Task"));
+pool.shutdown();'''
+
+[[questions]]
+id = 813
+topic = "Java"
+difficulty = "mittel"
+question = "Was wird mit dem Future-Interface von Java bezweckt?"
+answer = "Ein Future stellt das Ergebnis einer asynchronen Berechnung dar."
+more = "Man startet einen Task, arbeitet weiter und holt das Resultat später. `get()` blockiert, bis es da ist. Dazu `isDone()` und `cancel()`."
+example = '''
+Future<Integer> f = pool.submit(() -> rechne());
+// ... anderes tun ...
+int resultat = f.get();   // wartet falls nötig'''
+
+[[questions]]
+id = 814
+topic = "Java"
+difficulty = "schwierig"
+question = "Wofür ist der ForkJoinPool von Java gedacht?"
+answer = "Er eignet sich besonders für das «Teile und Herrsche»-Prinzip, rekursiv auf Parallelität angewandt. Grundsätzlich macht er dasselbe wie ein ThreadPoolExecutor."
+more = "Ein Task teilt sich auf (`fork`) und wartet auf die Teile (`join`). Der Unterschied ist Work Stealing: Untätige Threads übernehmen Tasks von beschäftigten. Beispiel: paralleler Mergesort."
+example = '''
+protected Long compute() {
+   if (klein) return direktRechnen();
+   links.fork();
+   long r = rechts.compute();
+   return links.join() + r;
+}'''
+
+[[questions]]
+id = 815
+topic = "Java"
+difficulty = "einfach"
+question = "Nennen Sie Algorithmen-Beispiele für eine automatische Speicherverwaltung (Garbage Collection)."
+answer = '''
+- Referenzzählung
+- Smart Pointer
+- Mark-Sweep-GC
+- Mark-Compact-GC
+- Copying-GC
+- Generational-GC'''
+more = "Referenzzählung hat ein bekanntes Problem: Zyklen (A zeigt auf B, B auf A) werden nie freigegeben. Smart Pointer sind eher eine Technik aus C++, die oft Referenzzählung nutzt."
+
+[[questions]]
+id = 816
+topic = "Java"
+difficulty = "schwierig"
+question = "Beschreiben Sie, wie der Mark-Compact-Algorithmus (Garbage Collection) funktioniert."
+answer = "Er markiert die noch verwendeten Objekte und verschiebt diese an den Anfang des Heaps. Dadurch entstehen keine Fragmente wie z.B. beim Mark-Sweep-Algorithmus."
+more = "Markiert wird ab den Roots (Stack, statische Variablen): alles Erreichbare lebt. Nach dem Verschieben müssen alle Referenzen angepasst werden, das macht ihn langsamer als Mark-Sweep."
+example = '''
+vorher   [A][x][B][x][x][C]    x = Müll
+nachher  [A][B][C][          ]'''
+
+[[questions]]
+id = 817
+topic = "Java"
+difficulty = "schwierig"
+question = "Beschreiben Sie, wie der Copying-GC-Algorithmus (Garbage Collection) funktioniert."
+answer = "Der Speicher wird in zwei gleiche Teile (Semi-Spaces) aufgeteilt. Neue Daten kommen in den aktuellen Semi-Space. Ist er voll, werden alle noch referenzierten Objekte in den anderen kopiert, die übrigen bleiben liegen."
+more = "Danach tauschen die beiden Hälften die Rolle, die alte gilt als leer. Keine Fragmentierung, und der Aufwand hängt nur von den lebenden Objekten ab. Nachteil: Nur die Hälfte des Speichers ist nutzbar."
+example = '''
+von   [A][x][B][x]     nach  [            ]
+von   [  leer    ]     nach  [A][B][      ]'''
+
+[[questions]]
+id = 818
+topic = "Java"
+difficulty = "mittel"
+question = "Was ist die Idee bei Generational-GC (Garbage Collection)?"
+answer = '''
+Hypothese: Die meisten Objekte werden nur kurz gebraucht (z.B. ein Iterator).
+Idee: Objekte in zwei, drei oder mehr Generationen unterteilen und junge Generationen häufiger durchsuchen.
+Es ist kein wirklich neuer Algorithmus, sondern je Generation kann ein anderer zu unterschiedlichen Zeitpunkten eingesetzt werden.'''
+more = "Objekte, die mehrere Durchläufe überleben, wandern in die ältere Generation. Typisch: Copying-GC für die junge, Mark-Compact für die alte Generation."
+
+# ---------- Abbildungen: Knoten = [x, y], Kanten = [von, nach, Gewicht?]. Ein ' unterscheidet gleiche Beschriftungen.
+
+[figures.baum]
+directed = true
+nodes = { A = [1, 0], C = [0, 1], B = [2, 1], D = [1, 2] }
+edges = [["A", "C"], ["A", "B"], ["C", "D"], ["B", "D"]]
+
+[figures.fluss]
+directed = true
+nodes = { A = [0, 1], B = [1, 0], C = [1, 2], D = [2, 1], E = [2, 3], F = [3, 2], G = [3, 0], H = [4, 1] }
+edges = [
+  ["A", "B", "12.5"], ["B", "G", "19.3"], ["B", "C", "21.0"], ["C", "D", "22.1"], ["C", "E", "18.4"],
+  ["D", "F", "14.8"], ["E", "F", "16.0"], ["F", "G", "24.2"], ["F", "H", "17.9"], ["G", "H", "19.9"],
+]
+
+[figures.euler]
+nodes = { A = [0, 0], B = [2, 0], C = [2, 2], D = [0, 2] }
+edges = [["A", "B"], ["A", "C"], ["A", "D"], ["B", "C"], ["B", "D"]]
+
+[figures.prepost]
+nodes = { "1" = [1, 0], "2" = [0.4, 1], "1'" = [3, 0], "2'" = [3.6, 1] }
+edges = [["1", "2"], ["1'", "2'"]]
+
+[figures.zickzack]
+nodes = { "10" = [5, 0], "1" = [0, 0.6], "9" = [4.3, 1.2], "2" = [0.7, 1.8], "8" = [3.6, 2.4], "3" = [1.4, 3], "7" = [2.9, 3.6], "4" = [2.1, 4.2] }
+edges = [["10", "1"], ["1", "9"], ["9", "2"], ["2", "8"], ["8", "3"], ["3", "7"], ["7", "4"]]
+
+[figures.loeschen]
+nodes = { "4" = [1.5, 0], "2" = [0.7, 1], "6" = [2.3, 1], "1" = [0.3, 2], "3" = [1.1, 2], "5" = [1.9, 2], "7" = [2.7, 2], "→" = [3.4, 1], "3'" = [5.3, 0], "2'" = [4.5, 1], "6'" = [6.1, 1], "1'" = [4.1, 2], "5'" = [5.7, 2], "7'" = [6.5, 2] }
+edges = [["4", "2"], ["4", "6"], ["2", "1"], ["2", "3"], ["6", "5"], ["6", "7"], ["3'", "2'"], ["3'", "6'"], ["2'", "1'"], ["6'", "5'"], ["6'", "7'"]]
+
+[figures.entartet]
+nodes = { "1" = [0, 0], "2" = [0.7, 0.7], "3" = [1.4, 1.4], "4" = [2.1, 2.1], "5" = [2.8, 2.8], "→" = [3.4, 1.2], "2'" = [4.9, 0.3], "1'" = [4.2, 1.3], "4'" = [5.6, 1.3], "3'" = [5, 2.3], "5'" = [6.2, 2.3] }
+edges = [["1", "2"], ["2", "3"], ["3", "4"], ["4", "5"], ["2'", "1'"], ["2'", "4'"], ["4'", "3'"], ["4'", "5'"]]
+
+[figures.rotation]
+nodes = { "3" = [1.4, 0], "2" = [0.7, 0.8], "1" = [0, 1.6], "→" = [2.4, 0.8], "2'" = [4.2, 0.3], "1'" = [3.5, 1.2], "3'" = [4.9, 1.2], "3''" = [1.4, 2.7], "1''" = [0.3, 3.5], "2''" = [1, 4.3], "→'" = [2.4, 3.5], "2'''" = [4.2, 3], "1'''" = [3.5, 3.9], "3'''" = [4.9, 3.9] }
+edges = [["3", "2"], ["2", "1"], ["2'", "1'"], ["2'", "3'"], ["3''", "1''"], ["1''", "2''"], ["2'''", "1'''"], ["2'''", "3'''"]]
+
+[figures.bsplit]
+nodes = { "10 20 30 40 50" = [1, 0.5], "→" = [2.8, 0.5], "30" = [4.5, 0], "10 20" = [3.8, 1], "40 50" = [5.2, 1] }
+edges = [["30", "10 20"], ["30", "40 50"]]

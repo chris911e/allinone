@@ -1,0 +1,19 @@
+{
+  "name": "ads-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cozy flashcard and exam trainer for ADS (HS26), local with SQLite.",
+  "scripts": {
+    "start": "npm run build && uv run --directory server ads-trainer",
+    "build": "tsc",
+    "watch": "tsc --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2"
+  },
+  "engines": { "node": ">=22.18" }
+}

@@ -1,0 +1,15 @@
+# Only what the image needs. Keeps server/.env and server/data out.
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!index.html
+!src
+!styles
+!fonts
+!icons
+!server/pyproject.toml
+!server/uv.lock
+!server/src
+**/__pycache__
+**/.DS_Store
