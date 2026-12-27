@@ -34,8 +34,9 @@ button, select, label, summary { cursor: pointer; }
 /* header */
 header { padding-top: 22px; }
 header div { display: flex; align-items: baseline; gap: 16px; }
-.brand { flex: 1; color: inherit; font-size: 20px; font-weight: 500; letter-spacing: -.01em; text-decoration: none; }
-#user { font-size: 14px; }
+.brand { flex: 1 0 auto; color: inherit; font-size: 20px; font-weight: 500; letter-spacing: -.01em; text-decoration: none; }
+#user { min-width: 0; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+#logout { flex: none; }
 nav { display: flex; gap: 22px; padding-top: 10px; }
 nav a { padding: 4px 0; color: var(--muted); font-size: 14px; text-decoration: none; }
 nav a:hover, nav a[aria-current] { color: var(--text); }
