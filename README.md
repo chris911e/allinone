@@ -9,6 +9,7 @@ itch, and it stays as long as it's useful.
 | Tool | What it does | Status |
 | ---- | ------------ | ------ |
 | [`semester-tracker`](tools/semester-tracker) | Cozy semester tracker: weekly grid per module, Vornote/final grades, stats and forecasts. PWA backed by a mandatory self-hosted FastAPI + PostgreSQL server (`server/`, Docker Compose), works offline once connected | working |
+| [`ads-trainer`](tools/ads-trainer) | Cozy flashcard trainer for the oral ADS exam (HS26): run through all questions with saved progress, exam simulation, spaced repetition, filters by topic / difficulty / what you know. Runs locally (`npm start`): TypeScript frontend, FastAPI + SQLite backend, login via `pps-access-manager` | working |
 
 
 <!-- Add a row per tool, e.g.:
