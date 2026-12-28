@@ -54,3 +54,6 @@ export interface Progress {
 }
 
 export interface Result { card: number; rating: Rating }
+
+/** One day of the statistics: how many cards were known at its end, and the answers given on it. */
+export interface Day { day: string; known: number; unknown: number; answers: number; right: number }

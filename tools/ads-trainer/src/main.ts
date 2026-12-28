@@ -4,9 +4,10 @@ import { catalog } from './catalog.ts';
 import { h } from './dom.ts';
 import { exam } from './exam.ts';
 import { home } from './home.ts';
+import { stats } from './stats.ts';
 import { cruise } from './study.ts';
 
-const routes: Record<string, () => void> = { '#/': home, '#/alle': cruise, '#/pruefung': exam, '#/katalog': catalog };
+const routes: Record<string, () => void> = { '#/': home, '#/alle': cruise, '#/pruefung': exam, '#/statistik': stats, '#/katalog': catalog };
 
 function route(): void {
   const hash = location.hash in routes ? location.hash : '#/';

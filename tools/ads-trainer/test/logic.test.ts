@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clock, filterQuestions, gradeOf, pickExam, shuffle, tally, type Filter } from '../src/logic.ts';
-import type { Card, Difficulty, Progress, Question } from '../src/types.ts';
+import { clock, filterQuestions, gradeOf, niceTicks, pickExam, shuffle, summarize, tally, type Filter } from '../src/logic.ts';
+import type { Card, Day, Difficulty, Progress, Question } from '../src/types.ts';
 
 const q = (id: number, topic = 'A', difficulty: Difficulty = 'einfach'): Question => ({ id, topic, difficulty, question: '?', answer: '!' });
 const card = (over: Partial<Card>): Card => ({ box: 1, last: 2, seen: 1, is_due: false, star: false, note: '', ...over });
@@ -44,4 +44,23 @@ test('grade and clock', () => {
   assert.equal(clock(600), '10:00');
   assert.equal(clock(59.2), '1:00');
   assert.equal(clock(-3), '0:00');
+});
+
+test('statistics: totals of a period, compared with the day before it', () => {
+  const day = (known: number, answers: number, right: number): Day => ({ day: '2027-01-10', known, unknown: 0, answers, right });
+  const all = [day(0, 0, 0), day(3, 5, 3), day(3, 0, 0), day(7, 6, 4)];
+  const { days, ...last2 } = summarize(all, 2);
+  assert.equal(days.length, 2);
+  assert.deepEqual(last2, { known: 7, gained: 4, answers: 6, right: 4, learned: 1, span: 2 });
+  assert.equal(summarize(all, 0).span, 3);
+  assert.equal(summarize(all, 0).gained, 7);
+  assert.equal(summarize(all, 30).answers, 11);
+  assert.equal(summarize([], 30).known, 0);
+});
+
+test('axis: round whole numbers that cover the maximum', () => {
+  assert.deepEqual(niceTicks(0), [0, 1]);
+  assert.deepEqual(niceTicks(3), [0, 1, 2, 3]);
+  assert.deepEqual(niceTicks(165), [0, 50, 100, 150, 200]);
+  assert.deepEqual(niceTicks(40), [0, 10, 20, 30, 40]);
 });

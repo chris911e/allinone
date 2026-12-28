@@ -27,6 +27,9 @@ export async function load(): Promise<void> {
 
 let pending: Promise<unknown> = Promise.resolve();
 
+/** Read data from the server, after everything that is still being saved. */
+export const read = <T>(path: string): Promise<T> => pending.then(() => request<T>(path));
+
 /** Change data on the server. Runs one at a time, so an older answer never replaces a newer one. */
 export function save(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown): Promise<boolean> {
   const run = pending.then(async () => {

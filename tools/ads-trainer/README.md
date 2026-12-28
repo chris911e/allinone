@@ -66,6 +66,7 @@ Beim Betrieb zu beachten:
 - **Wiederholen:** was heute fällig ist. Gekonnte Fragen kommen nach 1, 3, 7 und 14 Tagen wieder,
   nicht gekonnte sofort.
 - **Nach Thema:** filtern nach Thema, Schwierigkeit und danach, ob du es kannst oder gemerkt hast.
+- **Statistik:** Lernstand und Antworten pro Tag sowie die Noten der Prüfungen als Diagramme, für 14 Tage, 30 Tage oder alles.
 - **Katalog:** alle Fragen und Antworten durchsuchen.
 - Eigene Notizen, Fragen merken, letzte Bewertung rückgängig machen.
 
@@ -97,7 +98,7 @@ sieht nie ein Passwort und behält keine Tokens, nur die Benutzer-ID und den Nam
 ```
 index.html, styles/   Seite und Design
 fonts/                Source Serif 4 (Titel, Fragen), Mona Sans (Text), Monaspace Neon (Code); SIL Open Font License
-src/                  TypeScript-Frontend (logic.ts ohne DOM, Rest Ansichten)
+src/                  TypeScript-Frontend (logic.ts ohne DOM, charts.ts Diagramme, Rest Ansichten)
 test/                 Tests für logic.ts
 server/               FastAPI + SQLite (sqlite3 aus der Standardbibliothek), liefert auch die Seite aus
 ```

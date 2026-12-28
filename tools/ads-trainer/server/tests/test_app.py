@@ -249,6 +249,7 @@ def test_nothing_works_without_login(make: Make) -> None:
     for method, path in [
         ("GET", "/api/content"),
         ("GET", "/api/progress"),
+        ("GET", "/api/stats"),
         ("POST", "/api/reviews"),
         ("DELETE", "/api/reviews/1"),
         ("PATCH", "/api/cards/112"),
@@ -290,3 +291,23 @@ def test_users_are_separate(make: Make) -> None:
     assert alice.get("/api/progress").json()["cruise"] == {"114": True}
     card = alice.get("/api/progress").json()["cards"]["112"]
     assert (card["note"], card["star"], card["seen"]) == ("privat", True, 1)
+
+
+def test_stats_show_every_day(make: Make, clock: Clock) -> None:
+    client = make()
+    assert client.get("/api/stats").json() == []
+    for card, rating in ((112, 2), (113, 1), (114, 0)):
+        client.post("/api/reviews", json={"card": card, "rating": rating})
+    clock.now += timedelta(days=2)
+    client.post("/api/reviews", json={"card": 112, "rating": 0})
+    client.post("/api/reviews", json={"card": 113, "rating": 2})
+    client.post("/api/reviews", json={"card": 114, "rating": 2})
+    days = client.get("/api/stats").json()
+    assert [d["day"] for d in days] == ["2027-01-09", "2027-01-10", "2027-01-11", "2027-01-12"]
+    assert [(d["known"], d["unknown"], d["answers"], d["right"]) for d in days] == [
+        (0, 0, 0, 0),
+        (1, 2, 3, 1),
+        (1, 2, 0, 0),
+        (2, 1, 3, 2),
+    ]
+    assert make(BOB).get("/api/stats").json() == []
