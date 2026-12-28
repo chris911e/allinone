@@ -11,7 +11,7 @@ at `https://chris911e.github.io/allinone/<tool>/`.
 
 ```
 tools/<tool>/          one folder per tool, fully self-contained (own README, package.json, tests)
-.github/workflows/     pages.yml: test + deploy everything under tools/; ads-trainer-image.yml: Docker image
+.github/workflows/     pages.yml: test + deploy everything under tools/; ads-trainer-image.yml, ae-trainer-image.yml: Docker images
 README.md              repo overview + the tool table
 Dockerfile, .dockerignore, .gitignore   leftovers from the repo template (see below)
 ```
@@ -22,13 +22,14 @@ Current tools:
 | ---- | ----- |
 | `tools/semester-tracker` | Offline PWA for tracking a ZHAW semester. TypeScript (built to `dist/` by `tsc`). Mandatory self-hosted server in `server/` (Python/uv, FastAPI, PostgreSQL, Docker Compose; CI job `api`, excluded from Pages). Has its own `CLAUDE.md`: read it before touching that folder. |
 | `tools/ads-trainer` | Local-only flashcard/exam trainer for the oral ADS exam (HS26), UI in German. TypeScript frontend (`tsc` → `dist/`), Python backend in `server/` (uv, FastAPI, stdlib `sqlite3`) that also serves the frontend; ships as one Docker image; on Pages it only shows a "start it locally" hint. Login is mandatory via the owner's `pps-access-manager` (OAuth + PKCE, `server/src/ads_trainer/auth.py`, settings in `server/.env`); all data is per user id. Questions: `server/src/ads_trainer/questions.toml`. Progress is replayed from the review log (`server/data/ads.db`, gitignored), never in localStorage. |
+| `tools/ae-trainer` | Local-only vocabulary trainer for Academic English (SW1-13, German → English), UI in German. Copy of the `ads-trainer` architecture (same login, SQLite, review log, Docker image), on port 3001. Words: `server/src/ae_trainer/vocabulary.toml` (card ids must stay stable), chart drawings: `src/figures.ts`. A week runs in PDF order first and is shuffled on every repetition (`runs`/`repeats` tables). |
 
 ## Rules for every tool
 
 - **Static, no build step by default.** A tool's folder *is* the deployed site. Vanilla HTML/CSS/JS
   (ES modules) served as-is. Don't introduce bundlers, frameworks, TypeScript compilation or
   `npm install`-required dependencies unless the owner asks for it. Exception, at the owner's
-  request (2026-12): `semester-tracker` and `ads-trainer` are TypeScript, compiled with plain `tsc` to `dist/`
+  request (2026-12): `semester-tracker`, `ads-trainer` and `ae-trainer` are TypeScript, compiled with plain `tsc` to `dist/`
   (gitignored, built in CI). Still no bundler and no runtime dependencies. If a library is
   unavoidable, lazy-load it from a CDN only where it's needed (see how semester-tracker
   loads SheetJS).
@@ -68,7 +69,7 @@ Current tools:
   published too, which is harmless). `tools/*/server` folders are deleted before the upload, so
   server code never lands on Pages. There is **no index page at the Pages root**; each tool is reached by
   its own path. Add a `tools/index.html` if a landing page is ever wanted.
-- `ads-trainer-image.yml` is separate: on changes to `tools/ads-trainer` it builds `tools/ads-trainer/Dockerfile`,
+- `ads-trainer-image.yml` (and its copy `ae-trainer-image.yml`) is separate: on changes to `tools/ads-trainer` it builds `tools/ads-trainer/Dockerfile`,
   pushes `ghcr.io/chris911e/ads-trainer` and notifies the owner's `helm` repo (same pattern as `pps-access-manager`;
   needs the `HELM_DISPATCH_TOKEN` secret, skipped without it).
 - One-time repo setting needed: Settings → Pages → Source: GitHub Actions.

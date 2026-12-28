@@ -1,0 +1,86 @@
+name: ae-trainer-image
+
+on:
+  pull_request:
+    paths: &paths ['tools/ae-trainer/**', '.github/workflows/ae-trainer-image.yml']
+  push:
+    branches: [main]
+    paths: *paths
+
+# Finish one run before the next, so that an older build never replaces a newer "latest".
+concurrency:
+  group: ae-trainer-image-${{ github.event_name == 'push' && 'publish' || github.ref }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/ae-trainer
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        # 0.0.<number of commits that touched the tool>
+        run: echo "version=0.0.$(git rev-list --count HEAD -- tools/ae-trainer .github/workflows/ae-trainer-image.yml)" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Needed to build the arm64 image on an amd64 runner.
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+
+      # Pull requests only check that the image builds.
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: tools/ae-trainer
+          push: ${{ github.event_name == 'push' }}
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+          cache-from: type=gha,scope=ae-trainer
+          cache-to: type=gha,mode=max,scope=ae-trainer
+
+  helm:
+    needs: docker
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Trigger helm image bump
+        env:
+          GH_TOKEN: ${{ secrets.HELM_DISPATCH_TOKEN }}
+          TAG: ${{ needs.docker.outputs.version }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::HELM_DISPATCH_TOKEN is not set, so the helm repo was not notified."
+            exit 0
+          fi
+          gh api repos/chris911e/helm/dispatches \
+            -f event_type=image-published \
+            -F "client_payload[chart]=ae-trainer" \
+            -f "client_payload[tag]=$TAG" \
+            -F "client_payload[env]=dev"

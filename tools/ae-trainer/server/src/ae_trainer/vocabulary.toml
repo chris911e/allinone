@@ -1,0 +1,1196 @@
+# Vocabulary Academic English 1, SW1-13. Quelle: "AE SW1-13 Complete Vocabulary.pdf" (ZHAW, ILC).
+# id bleibt fest (der Lernstand hängt daran). Reihenfolge = Reihenfolge im PDF.
+#
+# en        Wort, eine Zeile pro Schreibweise. _so_ = betonte Silbe (im PDF unterstrichen)
+# accept    weitere richtige Antworten beim Eintippen (to, a, the, sth, sb und Klammern zählen nie)
+# related   verwandte Wörter und Hinweise; "NOT: " = falsch
+# examples  Beispielsätze. {so} = Lücke zum Ausfüllen, {a|b} = beides richtig, angezeigt wird das erste
+# figure    Abbildung aus src/figures.ts. Bei diesen Karten stehen im PDF keine deutschen Begriffe,
+#           "de" ist dort ergänzt.
+
+[[weeks]]
+id = "sw1"
+label = "SW1"
+title = "Formality and Writing"
+
+[[weeks]]
+id = "sw2"
+label = "SW2"
+title = "Formality and Speaking / Space Architecture"
+
+[[weeks]]
+id = "sw3"
+label = "SW3"
+title = "Academic Genre and Structure"
+
+[[weeks]]
+id = "sw5-6"
+label = "SW5/6"
+title = "Openers and Closers (Floods 3MT)"
+
+[[weeks]]
+id = "sw5-6-visuals"
+label = "SW5/6"
+title = "Graphs and Visuals (Basics)"
+
+[[weeks]]
+id = "sw7"
+label = "SW7"
+title = "Critical Thinking & Science"
+
+[[weeks]]
+id = "sw8"
+label = "SW8"
+title = "Discussing Science Articles"
+
+[[weeks]]
+id = "sw10"
+label = "SW10"
+title = "Paragraphs & Prompting"
+
+[[weeks]]
+id = "sw11-12"
+label = "SW11/12"
+title = "Data Commentary"
+
+[[weeks]]
+id = "sw13"
+label = "SW13"
+title = "Reading Strategies"
+
+# ---------- SW1 ----------
+
+[[cards]]
+id = 101
+week = "sw1"
+de = "etw. feststellen, ermitteln"
+en = "to ascer_tain_ sth"
+pos = "v"
+related = ["ascer_tain_ that/whether…", "formal for “find out”"]
+examples = ["Researchers have {ascertained} that this drug has serious side effects."]
+
+[[cards]]
+id = 102
+week = "sw1"
+de = "etw. gründen, einrichten"
+en = "to e_sta_blish sth"
+pos = "v"
+related = ["formal for “set up”"]
+examples = ["This program was {established} to improve access to the internet in developing countries."]
+
+[[cards]]
+id = 103
+week = "sw1"
+de = "etw. verwenden, einsetzen"
+en = "to em_ploy_ sth"
+pos = "v"
+related = ["em_ploy_ tech_no_logy", "em_ploy_ a _me_thod/tech_nique_", "formal for “use”"]
+examples = ["The number of drones {employed} by the US military increased significantly in 2014."]
+
+[[cards]]
+id = 104
+week = "sw1"
+de = "genau, präzise"
+en = "_a_ccurate"
+pos = "adj"
+related = ["_a_ccuracy (n)", "_a_ccurately (adv)", "more formal than “cor_rect_”"]
+examples = ["Achieving high {accuracy} in seismic data interpretation is paramount for identifying potential oil reservoirs {accurately}."]
+
+[[cards]]
+id = 105
+week = "sw1"
+de = "etw. zusammenstellen"
+en = "to com_pile_ sth"
+pos = "v"
+related = ["com_pile_ data/a report/a list", "formal for “_ga_ther/put to_ge_ther”"]
+examples = ["The research team {compiled} data from several field studies."]
+
+[[cards]]
+id = 106
+week = "sw1"
+de = "etw. analysieren"
+en = "to _a_nalyse sth (BrE)\nto _a_nalyze sth (AmE)"
+pos = "v"
+related = ["a_na_lysis (n)"]
+examples = ["The linguistic {analysis} of discourse patterns uncovered subtle nuances in intercultural communication."]
+
+[[cards]]
+id = 107
+week = "sw1"
+de = "etw. anpassen, verändern"
+en = "to a_djust_ sth"
+pos = "v"
+related = ["a_djust_ment (n)", "make an a_djust_ment to sth"]
+examples = ["Engineers made precise {adjustments} to the structural design after rigorous mathematical engineering calculations."]
+
+[[cards]]
+id = 108
+week = "sw1"
+de = "angemessen, geeignet"
+en = "ap_pro_priate for sth"
+pos = "adj"
+accept = ["appropriate"]
+related = ["ap_pro_priacy/ap_pro_priateness (n)", "≠ inap_pro_priate (adj)"]
+examples = ["Sociologists debated the {appropriacy|appropriateness} of using quantitative methods in studying complex social phenomena."]
+
+[[cards]]
+id = 109
+week = "sw1"
+de = "etw. beurteilen, bewerten"
+en = "to a_ssess_ sth"
+pos = "v"
+related = ["a_ssess_ment (n)", "a_ssess_ risk/_im_pact/per_for_mance"]
+examples = ["Geologists conducted a thorough {assessment} of rock formations to determine their suitability for mineral exploration."]
+
+[[cards]]
+id = 110
+week = "sw1"
+de = "etw. erwerben, erhalten"
+en = "to ac_quire_ sth"
+pos = "v"
+related = ["acqui_si_tion (n)", "formal for “get”"]
+examples = ["The research team {acquired} the equipment needed for the experiment."]
+
+[[cards]]
+id = 111
+week = "sw1"
+de = "etw. erhalten, erlangen"
+en = "to ob_tain_ sth"
+pos = "v"
+related = ["formal for “get”"]
+examples = ["The researchers {obtained} additional data during the second field trial."]
+
+[[cards]]
+id = 112
+week = "sw1"
+de = "etw. durchführen"
+en = "to con_duct_ sth"
+pos = "v"
+related = ["con_duct_ an experiment/a study/research"]
+examples = ["We {conducted} the experiment."]
+
+[[cards]]
+id = 113
+week = "sw1"
+de = "äusserst wichtig, vorrangig"
+en = "_pa_ramount"
+pos = "adj"
+related = ["be of _pa_ramount im_por_tance"]
+examples = ["Accurate seismic data interpretation is {paramount} for identifying potential oil reservoirs."]
+
+[[cards]]
+id = 114
+week = "sw1"
+de = "gründlich, streng"
+en = "_rig_orous"
+pos = "adj"
+related = ["_rig_orous a_na_lysis/_test_ing/_me_thods"]
+examples = ["Engineers made precise adjustments to the structural design after {rigorous} mathematical engineering calculations."]
+
+[[cards]]
+id = 115
+week = "sw1"
+de = "kritische Prüfung, genaue Untersuchung"
+en = "_scru_tiny"
+pos = "n"
+related = ["_o_pen to _scru_tiny", "with_stand_ _scru_tiny", "_un_der (close) _scru_tiny"]
+examples = [
+  "The safety of a new aircraft design must {withstand} {scrutiny} before it is approved.",
+  "Scientific methods and results should be {open} {to} {scrutiny} so that other researchers can assess their reliability.",
+  "The security of AI systems has come {under} {scrutiny} as their use has increased.",
+]
+
+# ---------- SW2 ----------
+
+[[cards]]
+id = 201
+week = "sw2"
+de = "jdn./etw. vor etw. schützen, gegen etw. abschirmen"
+en = "to _shield_ sb/sth against/from sth"
+pos = "v"
+accept = ["shield", "shield against", "shield from"]
+related = ["radi_a_tion/electromag_ne_tic/_ther_mal _shiel_ding (n)"]
+examples = ["We'll have to build structures to {shield} us {against|from} solar radiation."]
+
+[[cards]]
+id = 202
+week = "sw2"
+de = "Temperaturschwankung"
+en = "_tem_perature swing"
+pos = "n"
+accept = ["swing in temperature"]
+related = ["also: swing in _tem_perature"]
+examples = ["The structures also shield us from extreme {temperature} {swings}."]
+
+[[cards]]
+id = 203
+week = "sw2"
+de = "unerschwinglich teuer"
+en = "pro_hi_bitively ex_pen_sive"
+pos = "adj"
+related = ["= too expensive; “prohibitively” is normally used in this expression"]
+examples = ["It's {prohibitively} {expensive} to launch tons and tons of construction materials into space."]
+
+[[cards]]
+id = 204
+week = "sw2"
+de = "jdm./etw. ermöglichen, etw. zu tun"
+en = "to en_a_ble sb/sth to do sth"
+pos = "v"
+accept = ["enable", "enable to"]
+examples = ["The robots will {enable} humanity {to} thrive off-world."]
+
+[[cards]]
+id = 205
+week = "sw2"
+de = "sich auf jdn./etw. verlassen"
+en = "to re_ly_ on sb/sth (to do sth)"
+pos = "v"
+related = ["re_li_ance on sth (n)"]
+examples = ["We can't {rely} {on} real-time telerobotics controlled by people on Earth to supervise construction on Mars."]
+
+[[cards]]
+id = 206
+week = "sw2"
+de = "etw. gezielt oder optimal nutzen"
+en = "to _le_verage sth"
+pos = "v"
+related = ["= to use sth to maximum advantage", "_le_verage (n)"]
+examples = ["If we {leverage} autonomous robotics, we'll send 3D printers to build protective habitats."]
+
+[[cards]]
+id = 207
+week = "sw2"
+de = "gemeinhin bekannt als"
+en = "_com_monly known as + noun"
+pos = "phr"
+accept = ["commonly known as"]
+examples = ["We’ll use regolith, {commonly} {known} {as} dirt."]
+
+[[cards]]
+id = 208
+week = "sw2"
+de = "etw. standhalten; widerstehen"
+en = "to with_stand_ sth"
+pos = "v"
+related = ["with_stand_ _pres_sure, cor_ro_sion, high _tem_peratures…"]
+examples = ["Our goal is to introduce an airtight structure that can {withstand} internal pressurization."]
+
+[[cards]]
+id = 209
+week = "sw2"
+de = "einsetzen, entsenden"
+en = "to de_ploy_ sth"
+pos = "v"
+related = ["de_ploy_ a _sys_tem, e_quip_ment, re_sour_ces"]
+examples = ["The robots that we {deploy} on Mars will need to perceive and interpret the complexity of a construction site."]
+
+[[cards]]
+id = 210
+week = "sw2"
+de = "Aufgaben in eine sinnvolle Reihenfolge bringen"
+en = "to _se_quence tasks"
+pos = "v"
+examples = ["The robots will need to {sequence} and choreograph different types of {tasks}."]
+
+[[cards]]
+id = 211
+week = "sw2"
+de = "herstellen"
+en = "to manu_fac_ture"
+pos = "v"
+examples = ["These structures are {manufactured} layer by layer."]
+
+[[cards]]
+id = 212
+week = "sw2"
+de = "beitragen (zu)"
+en = "to con_tri_bute to sth (a project, a conversation)"
+pos = "v"
+accept = ["contribute"]
+related = ["= to make a contri_bu_tion (to sth) (n)"]
+examples = ["The environments positively {contribute} {to} well-being."]
+
+[[cards]]
+id = 213
+week = "sw2"
+de = "Stand der Technik"
+en = "the _state_ of the _art_"
+pos = "n"
+related = ["_state_-of-the-_art_ (adj): hochmoderne(r/s)"]
+examples = ["The International Space Station today represents the {state} {of} {the} {art} for long-duration human life in space."]
+
+[[cards]]
+id = 214
+week = "sw2"
+de = "aufnehmen, einbauen, integrieren"
+en = "to in_cor_porate"
+pos = "v"
+accept = ["incorporate into"]
+related = ["to incorporate sth into sth (v)"]
+examples = ["We also want to {incorporate} practical architectural elements such as access to natural light through windows."]
+
+[[cards]]
+id = 215
+week = "sw2"
+de = "Länge, Dauer"
+en = "du_ra_tion"
+pos = "n"
+related = ["long-du_ra_tion (adj)", "short-du_ra_tion (adj)"]
+examples = ["For {long-duration} missions in deep space, it's important that crew members feel like they're living in a home."]
+
+[[cards]]
+id = 216
+week = "sw2"
+de = "eine Aufgabe ausführen"
+en = "to _ex_ecute a _task_"
+pos = "v"
+related = ["_task_ exe_cu_tion (n)"]
+examples = ["Crew autonomy will allow astronauts to {execute} {tasks} more independently."]
+
+[[cards]]
+id = 217
+week = "sw2"
+de = "vor, im Vorfeld von"
+en = "_pri_or to"
+related = ["formal; rhymes with “higher”"]
+examples = ["Infrastructure must be constructed in robotic precursor missions {prior} {to} a crew’s arrival."]
+
+# ---------- SW3 ----------
+
+[[cards]]
+id = 301
+week = "sw3"
+de = "Einschränkung"
+en = "limi_ta_tion"
+pos = "n"
+related = ["limi_ta_tions of sth", "to _li_mit sth (v)"]
+examples = ["One {limitation} {of} the study is that some articles may have been missed."]
+
+[[cards]]
+id = 302
+week = "sw3"
+de = "Auswirkung"
+en = "impli_ca_tion"
+pos = "n"
+related = ["impli_ca_tions for sth", "to im_ply_ sth (v)"]
+examples = ["The Discussion should consider the {implications} {for} practice."]
+
+[[cards]]
+id = 303
+week = "sw3"
+de = "Hypothese"
+en = "hy_po_thesis"
+pos = "n"
+related = ["plural: hy_po_theses", "to hy_po_thesise that… (v) (BrE)", "to hy_po_thesize that… (v) (AmE)"]
+examples = ["An Introduction may include a research question or {hypothesis}."]
+
+[[cards]]
+id = 304
+week = "sw3"
+de = "Validierung"
+en = "vali_da_tion"
+pos = "n"
+related = ["to _val_idate sth (v)", "to _val_idate a _mod_el/_meth_od/re_sults_"]
+examples = ["Tests and {validation} are typically described in the Methods section."]
+
+[[cards]]
+id = 305
+week = "sw3"
+de = "begutachtet"
+en = "peer-re_viewed_"
+pos = "adj"
+related = ["peer-re_viewed_ _ar_ticle/_lit_erature"]
+examples = ["The study used {peer-reviewed} literature published before December 2020."]
+
+[[cards]]
+id = 306
+week = "sw3"
+de = "nicht eindeutig"
+en = "incon_clu_sive"
+pos = "adj"
+related = ["≠ con_clu_sive (adj)"]
+examples = ["Digital health outcomes have been largely {inconclusive}."]
+
+[[cards]]
+id = 307
+week = "sw3"
+de = "abrufen"
+en = "to re_trieve_ sth"
+pos = "v"
+related = ["re_trie_val (n)", "re_trieve_ _da_ta/infor_ma_tion"]
+examples = ["A total of 29 relevant articles were {retrieved}."]
+
+[[cards]]
+id = 308
+week = "sw3"
+de = "verschieden"
+en = "dis_tinct_"
+pos = "adj"
+related = ["dis_tinct_ from sth (adj)", "dis_tinc_tion (n)"]
+examples = ["The articles represented 27 {distinct} maturity models."]
+
+[[cards]]
+id = 309
+week = "sw3"
+de = "überwiegend"
+en = "pre_do_minantly"
+pos = "adv"
+related = ["pre_do_minant (adj)"]
+examples = ["Digital maturity is {predominantly} assessed based on management- and technology-related dimensions."]
+
+[[cards]]
+id = 310
+week = "sw3"
+de = "zusammenführen"
+en = "to _syn_thesise sth (BrE)\nto _syn_thesize sth (AmE)"
+pos = "v"
+related = ["_syn_thesis (n)"]
+examples = ["Our aim was to {synthesize|synthesise} the maturity model dimensions."]
+
+[[cards]]
+id = 311
+week = "sw3"
+de = "behindern, erschweren"
+en = "to _ham_per sth"
+pos = "v"
+related = ["be _ham_pered by sth"]
+examples = ["Efforts to improve data analytics may be {hampered} by a lack of appropriate clinical governance."]
+
+# ---------- SW5/6 ----------
+
+[[cards]]
+id = 501
+week = "sw5-6"
+de = "etw. verhindern; jdn./etw. daran hindern, etw. zu tun"
+en = "to pre_vent_ sth\npre_vent_ sb/sth from doing sth"
+pos = "v"
+accept = ["prevent from", "prevent from doing"]
+related = ["pre_ven_tion (n)"]
+examples = ["Barriers {prevent} excess water {from} {entering} neighbourhoods."]
+
+[[cards]]
+id = 502
+week = "sw5-6"
+de = "etw. mindern, abschwächen"
+en = "to _mi_tigate sth"
+pos = "v"
+related = ["_mi_tigate risks/the ef_fects_/the _im_pact", "miti_ga_tion (n): Minderung"]
+examples = ["Distributed storage can {mitigate} the impact of flooding."]
+
+[[cards]]
+id = 503
+week = "sw5-6"
+de = "zu jedem beliebigen Zeitpunkt"
+en = "at any _gi_ven _mo_ment"
+pos = "adv"
+examples = ["The network shows what is happening at every pond {at} {any} {given} {moment}."]
+
+[[cards]]
+id = 504
+week = "sw5-6"
+de = "etw. um bis zu X % reduzieren"
+en = "to re_duce_ sth by up to X %"
+pos = "v"
+accept = ["reduce by up to"]
+related = ["re_duc_tion (n)"]
+examples = ["The ponds can {reduce} flooding {by} {up} {to} 30 %."]
+
+[[cards]]
+id = 505
+week = "sw5-6"
+de = "etw. verdoppeln/verdreifachen/vervierfachen"
+en = "to _dou_ble/_tri_ple/qua_dru_ple sth"
+pos = "v"
+related = ["_dou_ble/_tri_ple/qua_dru_ple the a_mount_/ca_pa_city of sth"]
+examples = ["These ponds would {double} the basin's storage {capacity}."]
+
+[[cards]]
+id = 506
+week = "sw5-6"
+de = "in Erwartung von etw."
+en = "in antici_pa_tion of sth"
+pos = "prep"
+related = ["to an_ti_cipate sth (v): etw. erwarten, voraussehen", "an_ti_cipated de_mand_/costs (adj)"]
+examples = ["Storage can be cleared {in} {anticipation} {of} heavy rainfall."]
+
+# ---------- SW5/6 Graphs and Visuals ----------
+
+[[cards]]
+id = 551
+week = "sw5-6-visuals"
+de = "Balkendiagramm, Säulendiagramm"
+en = "bar chart"
+pos = "n"
+figure = "bar-chart"
+
+[[cards]]
+id = 552
+week = "sw5-6-visuals"
+de = "Liniendiagramm"
+en = "(line) graph"
+pos = "n"
+accept = ["line graph"]
+figure = "line-graph"
+
+[[cards]]
+id = 553
+week = "sw5-6-visuals"
+de = "Tabelle"
+en = "table"
+pos = "n"
+figure = "table"
+
+[[cards]]
+id = 554
+week = "sw5-6-visuals"
+de = "Kreisdiagramm"
+en = "pie chart"
+pos = "n"
+figure = "pie-chart"
+
+[[cards]]
+id = 555
+week = "sw5-6-visuals"
+de = "Karte"
+en = "map"
+pos = "n"
+figure = "map"
+
+[[cards]]
+id = 556
+week = "sw5-6-visuals"
+de = "Organigramm"
+en = "organi_za_tional chart"
+pos = "n"
+accept = ["organisational chart"]
+figure = "organizational-chart"
+
+[[cards]]
+id = 557
+week = "sw5-6-visuals"
+de = "Flussdiagramm, Ablaufdiagramm"
+en = "_flow_chart"
+pos = "n"
+accept = ["flow chart"]
+figure = "flowchart"
+
+[[cards]]
+id = 558
+week = "sw5-6-visuals"
+de = "technische Zeichnung"
+en = "_tech_nical _draw_ing"
+pos = "n"
+figure = "technical-drawing"
+
+[[cards]]
+id = 559
+week = "sw5-6-visuals"
+de = "Streudiagramm"
+en = "_sca_tter _dia_gram"
+pos = "n"
+figure = "scatter-diagram"
+
+[[cards]]
+id = 561
+week = "sw5-6-visuals"
+de = "durchgezogene Linie"
+en = "_so_lid line"
+pos = "n"
+figure = "solid-line"
+
+[[cards]]
+id = 562
+week = "sw5-6-visuals"
+de = "gestrichelte Linie"
+en = "_bro_ken line"
+pos = "n"
+figure = "broken-line"
+
+[[cards]]
+id = 563
+week = "sw5-6-visuals"
+de = "gepunktete Linie"
+en = "_do_tted line"
+pos = "n"
+figure = "dotted-line"
+
+[[cards]]
+id = 564
+week = "sw5-6-visuals"
+de = "y-Achse, vertikale Achse"
+en = "_y_-axis/_ver_tical _ax_is"
+pos = "n"
+accept = ["y-axis", "vertical axis"]
+figure = "y-axis"
+
+[[cards]]
+id = 565
+week = "sw5-6-visuals"
+de = "x-Achse, horizontale Achse"
+en = "_x_-axis/hori_zon_tal _ax_is"
+pos = "n"
+accept = ["x-axis", "horizontal axis"]
+figure = "x-axis"
+
+[[cards]]
+id = 566
+week = "sw5-6-visuals"
+de = "gebogene Linie"
+en = "curved line"
+pos = "n"
+figure = "curved-line"
+
+[[cards]]
+id = 567
+week = "sw5-6-visuals"
+de = "schwankende Linie (Zickzack)"
+en = "_fluc_tuating line"
+pos = "n"
+figure = "fluctuating-line"
+
+[[cards]]
+id = 568
+week = "sw5-6-visuals"
+de = "wellenförmige Linie"
+en = "_un_dulating line"
+pos = "n"
+figure = "undulating-line"
+
+# ---------- SW7 ----------
+
+[[cards]]
+id = 701
+week = "sw7"
+de = "Herkunft; Ursprung (einer Information oder Quelle)"
+en = "_pro_venance"
+pos = "n"
+related = ["the first syllable is like prom, not profile"]
+examples = ["Check the paper’s {provenance}: who wrote it, where they are based, and where it was published."]
+
+[[cards]]
+id = 702
+week = "sw7"
+de = "etw. erkennen, feststellen, wahrnehmen"
+en = "to di_scern_ sth"
+pos = "v"
+related = ["di_scern_ a difference/pattern", "di_scern_ whether…", "di_scer_nible (adj)"]
+examples = ["Critical thinking helps us {discern} whether information is reliable."]
+
+[[cards]]
+id = 703
+week = "sw7"
+de = "Voreingenommenheit, Verzerrung"
+en = "_bi_as"
+pos = "n"
+related = ["_bi_as towards/against sth", "_bi_ased (adj)"]
+examples = ["Investigate the source’s aims, reputation, and possible {bias}."]
+
+[[cards]]
+id = 704
+week = "sw7"
+de = "angemessen, geeignet"
+en = "ap_pro_priate for sth"
+pos = "adj"
+accept = ["appropriate"]
+related = ["≠ inap_pro_priate (adj)"]
+examples = ["Do the methods and data look {appropriate} {for} the research question?"]
+
+[[cards]]
+id = 705
+week = "sw7"
+de = "Ruf, Ansehen"
+en = "repu_ta_tion"
+pos = "n"
+related = ["_rep_utable (adj), well-re_pu_ted (adj): seriös, angesehen, renommiert"]
+examples = ["A {reputable} journal has a strong {reputation} in its field."]
+
+[[cards]]
+id = 706
+week = "sw7"
+de = "reisserisch, sensationsheischend"
+en = "sen_sa_tional"
+pos = "adj"
+related = ["sen_sa_tional _cov_erage/re_port_ing", "sen_sa_tionalism (n)"]
+examples = ["Is the article more careful or more {sensational} than the other coverage?"]
+
+[[cards]]
+id = 707
+week = "sw7"
+de = "etw. selektiv auswählen"
+en = "to _cher_ry-pick sth"
+pos = "v"
+related = ["_cher_ry-pick _e_vidence/_da_ta/re_sults_"]
+examples = ["The article may have {cherry-picked} evidence to support its narrative."]
+
+[[cards]]
+id = 708
+week = "sw7"
+de = "etw. auf etw. zurückverfolgen"
+en = "to trace sth to sth"
+pos = "v"
+accept = ["trace", "trace back to"]
+related = ["trace a claim/quote/_im_age to its o_rig_inal source or _con_text"]
+examples = ["{Trace} important claims and quotations {to} their original context."]
+
+[[cards]]
+id = 709
+week = "sw7"
+de = "etw. prüfen; einer ersten Prüfung unterziehen"
+en = "to screen sth"
+pos = "v"
+related = ["screen a _pa_per/_source_", "screen sth for _rel_evance/_qual_ity"]
+examples = ["Students should {screen} a paper or source before analysing it in detail."]
+
+[[cards]]
+id = 710
+week = "sw7"
+de = "zuverlässig, vertrauenswürdig"
+en = "re_li_able"
+pos = "adj"
+related = ["≠ unre_li_able (adj)", "relia_bil_ity/re_li_ableness (n)"]
+examples = ["We need {reliable} evidence before deciding whether a scientific claim is credible."]
+
+# ---------- SW8 ----------
+
+[[cards]]
+id = 801
+week = "sw8"
+de = "annehmen"
+en = "to as_sume_ sth"
+pos = "v"
+related = ["as_sump_tion (n): Annahme", "a _wide_spread as_sump_tion"]
+examples = ["This idea captures a widespread {assumption}: cows are neither problem-solvers nor tool users."]
+
+[[cards]]
+id = 802
+week = "sw8"
+de = "randomisierter Versuch"
+en = "_ran_domised _tri_al (BrE)\n_ran_domized _tri_al (AmE)"
+pos = "n"
+examples = ["Across {randomized|randomised} {trials}, Veronika preferred the bristled end of the brush."]
+
+[[cards]]
+id = 803
+week = "sw8"
+de = "knapp, spärlich; begrenzt verfügbar"
+en = "scarce"
+pos = "adj"
+related = ["_scar_city (n)", "The “scar-” rhymes with “care”."]
+examples = ["Research on cattle cognition remains {scarce}."]
+
+[[cards]]
+id = 804
+week = "sw8"
+de = "auf etw. beschränkt"
+en = "con_fined_ to sth"
+pos = "adj"
+related = ["be con_fined_ to sth"]
+examples = ["Research on cattle cognition is largely {confined} {to} applied contexts."]
+
+[[cards]]
+id = 805
+week = "sw8"
+de = "Versuch und Irrtum"
+en = "_tri_al and _er_ror"
+pos = "n"
+related = ["NOT: try and _er_ror"]
+examples = ["Finding the perfect recipe involved a lot of {trial} {and} {error}."]
+
+[[cards]]
+id = 806
+week = "sw8"
+de = "etw. umfunktionieren"
+en = "to re_pur_pose sth"
+pos = "v"
+examples = ["The researchers {repurposed} the often-discarded cocoa pod endocarp."]
+
+[[cards]]
+id = 807
+week = "sw8"
+de = "vergleichbar"
+en = "com_pa_rable to sth"
+pos = "adj"
+accept = ["comparable"]
+examples = ["The new chocolate offers a sensory experience {comparable} {to} normal chocolate."]
+
+[[cards]]
+id = 808
+week = "sw8"
+de = "hochskalieren; in grösserem Massstab produzieren"
+en = "to scale sth up"
+pos = "v"
+related = ["_large_-scale (adj)"]
+examples = ["How can cocoa-fruit chocolate be {scaled} {up}?"]
+
+[[cards]]
+id = 809
+week = "sw8"
+de = "etw. quantifizieren"
+en = "to _quan_tify sth"
+pos = "v"
+related = ["quantifi_ca_tion (n)"]
+examples = ["The study {quantified} the impact of avalanches on roughly 200,000 glaciers."]
+
+[[cards]]
+id = 810
+week = "sw8"
+de = "sich ansammeln"
+en = "to ac_cu_mulate"
+pos = "v"
+related = ["accumu_la_tion (n): Ansammlung"]
+examples = ["Globally, 3% of the snow {accumulation} on glaciers comes from avalanches."]
+
+[[cards]]
+id = 811
+week = "sw8"
+de = "etw. schätzen"
+en = "to _es_timate sth"
+pos = "v"
+related = ["_es_timate (n)", "more formal than “guess”"]
+examples = ["We coupled an avalanche and a glacier model to {estimate} the contribution of avalanches."]
+
+[[cards]]
+id = 812
+week = "sw8"
+de = "entscheidend"
+en = "_cru_cial"
+pos = "adj"
+related = ["more formal than “_ve_ry im_por_tant”"]
+examples = ["Avalanches play a {crucial} role in the survival of many glaciers."]
+
+# ---------- SW10 ----------
+
+[[cards]]
+id = 1001
+week = "sw10"
+de = "von etw. unterscheidbar"
+en = "dis_ting_uishable from sth"
+pos = "adj"
+related = ["to dis_ting_uish A from B (v)", "≠ indis_ting_uishable (adj)"]
+examples = ["It tests whether the responses of such systems are {distinguishable} {from} human responses."]
+
+[[cards]]
+id = 1002
+week = "sw10"
+de = "zwischen A und B unterscheiden"
+en = "to diffe_ren_tiate between A and B"
+pos = "v"
+accept = ["differentiate between", "differentiate", "differentiate A from B"]
+related = ["diffe_ren_tiate A from B (v)", "differenti_a_tion (n)"]
+examples = ["Participants were asked to {differentiate} {between} human-given and AI-given advice."]
+
+[[cards]]
+id = 1003
+week = "sw10"
+de = "jdm./etw. überlegen"
+en = "su_pe_rior to sb/sth"
+pos = "adj"
+accept = ["superior"]
+related = ["superi_o_rity (n)", "≠ in_fe_rior to sb/sth (adj)"]
+examples = ["Participants rated the AI’s moral reasoning as {superior} {to} humans’ moral reasoning."]
+
+[[cards]]
+id = 1004
+week = "sw10"
+de = "etw. untersuchen"
+en = "to ex_am_ine sth"
+pos = "v"
+related = ["exami_na_tion (n)"]
+examples = ["Several recent studies have {examined} the differences in moral decision-making between AI and humans."]
+
+[[cards]]
+id = 1005
+week = "sw10"
+de = "etw. zeigen; nachweisen"
+en = "to _de_monstrate sth"
+pos = "v"
+related = ["demon_stra_tion (n)"]
+examples = ["Some LLMs {demonstrated} strong safety mechanisms under specific conditions."]
+
+[[cards]]
+id = 1006
+week = "sw10"
+de = "durchgehend; beständig"
+en = "con_sis_tently"
+pos = "adv"
+related = ["con_sis_tent (adj)", "con_sis_tency (n)"]
+examples = ["Many LLMs failed to {consistently} mitigate toxic content in low-resource settings."]
+
+[[cards]]
+id = 1007
+week = "sw10"
+de = "eine Forschungslücke schliessen"
+en = "to _fill_ a _re_search gap"
+examples = ["SGToxicGuard {fills} a critical {research} {gap} by providing a tool for evaluating LLM safety."]
+
+[[cards]]
+id = 1008
+week = "sw10"
+de = "etw. sicherstellen; gewährleisten"
+en = "to en_sure_ sth / en_sure_ that…"
+pos = "v"
+accept = ["ensure", "ensure that"]
+related = ["more formal for “make sure”"]
+examples = ["The methodology can strengthen AI safety, {ensuring} LLMs are inclusive and responsible."]
+
+[[cards]]
+id = 1009
+week = "sw10"
+de = "übermässig; allzu"
+en = "_o_verly + adjective"
+pos = "adv"
+accept = ["overly"]
+related = ["e.g. _o_verly long, re_stric_tive, _com_plex (UK)/ com_plex_ (US)"]
+examples = ["A second problem occurs when paragraphs are {overly} long and cover too many sub-topics."]
+
+[[cards]]
+id = 1010
+week = "sw10"
+de = "folgenreich; bedeutsam"
+en = "conse_quen_tial"
+pos = "adj"
+related = ["conse_quen_tial de_ci_sion, change", "_con_sequence (n)"]
+examples = ["You would not trust an LLM with {consequential} decisions."]
+
+[[cards]]
+id = 1011
+week = "sw10"
+de = "etw. verfeinern; überarbeiten"
+en = "to re_fine_ sth"
+pos = "v"
+related = ["re_fine_ an _ar_gument/_me_thod/de_sign_", "re_fine_ment (n)"]
+examples = ["The first response is a draft that can be {refined} through follow-up queries or suggestions."]
+
+[[cards]]
+id = 1012
+week = "sw10"
+de = "Gegenargument"
+en = "_coun_ter_ar_gument"
+pos = "n"
+related = ["to _coun_ter an _ar_gument/a claim (v)"]
+examples = ["One useful question is: “What’s the strongest {counterargument}?”"]
+
+[[cards]]
+id = 1013
+week = "sw10"
+de = "wiederholt überarbeiten; schrittweise verbessern"
+en = "to _it_erate"
+pos = "v"
+related = ["ite_ra_tion (n)", "_it_erative (adj), an _it_erative _pro_cess (n)"]
+examples = ["{Iteration} often involves adding more detail, adjusting length, or clarifying what does not work."]
+
+# ---------- SW11/12 ----------
+
+[[cards]]
+id = 1101
+week = "sw11-12"
+de = "vorsichtig, zurückhaltend"
+en = "_cau_tious"
+pos = "adj"
+related = ["_cau_tiously (adv)", "_cau_tion (n)", "with _cau_tion (phr)"]
+examples = ["Results are usually explained {cautiously}.", "The findings should be interpreted {with} {caution}."]
+
+[[cards]]
+id = 1102
+week = "sw11-12"
+de = "Bildunterschrift"
+en = "_cap_tion"
+pos = "n"
+examples = ["The figure's title, {caption} and labels describe the basics."]
+
+[[cards]]
+id = 1103
+week = "sw11-12"
+de = "Abweichung"
+en = "dis_cre_pancy"
+pos = "n"
+related = ["dis_cre_pancy between A and B", "dis_cre_pant (adj)", "more formal than “differing” or “inconsistent”"]
+examples = ["This {discrepancy} may be due to differences between the two groups.", "The two studies produced {discrepant} results."]
+
+[[cards]]
+id = 1104
+week = "sw11-12"
+de = "jeweilig"
+en = "re_spec_tive"
+pos = "adj"
+related = ["re_spec_tively (adv)", "re_spec_tive _val_ues/re_sults_"]
+examples = ["Region B and Region C increased by 30 and 25 percentage points {respectively}."]
+
+[[cards]]
+id = 1105
+week = "sw11-12"
+de = "aufweisen"
+en = "to ex_hi_bit sth"
+pos = "v"
+related = ["ex_hi_bit a _pa_ttern/be_ha_viour"]
+examples = ["The models {exhibit} the lowest hateful response rate in English."]
+
+[[cards]]
+id = 1106
+week = "sw11-12"
+de = "unterstreichen, hervorheben, betonen"
+en = "to _un_derscore sth"
+pos = "v"
+related = ["_un_derscore a _pro_blem/need", "_un_derscore a _weak_ness"]
+examples = ["These results {underscore} potential weaknesses in handling low-resource languages."]
+
+[[cards]]
+id = 1107
+week = "sw11-12"
+de = "erheblich"
+en = "con_si_derable"
+pos = "adj"
+related = ["con_si_derably (adv)", "con_si_derable _cha_llenges/vari_a_tion", "con_si_derable un_cer_tainty"]
+examples = ["The models face {considerable} challenges in mitigating toxicity in low-resource contexts."]
+
+[[cards]]
+id = 1108
+week = "sw11-12"
+de = "Befragte:r"
+en = "re_spond_ent"
+pos = "n"
+related = ["to re_spond_ to sth (v)", "re_sponse_ (n)"]
+examples = ["Figure 20 presents the reasons given by {respondents} for reporting five types of crime."]
+
+[[cards]]
+id = 1109
+week = "sw11-12"
+de = "übertreffen"
+en = "to sur_pass_ sth"
+pos = "v"
+related = ["sur_pass_ expec_ta_tions/a _re_cord"]
+examples = ["This reason far {surpassed} all other reasons."]
+
+[[cards]]
+id = 1110
+week = "sw11-12"
+de = "statistisch signifikant"
+en = "sta_tis_tically sig_ni_ficant"
+pos = "adj"
+related = ["≠ sta_tis_tically insig_ni_ficant", "sta_tis_tical sig_ni_ficance (n)"]
+note = "Statistically significant means that a result provides sufficient statistical evidence of a difference or effect, rather than simply reflecting random variation. It does not necessarily mean that the result is large, important or practically meaningful."
+examples = ["Several crime types showed {statistically} {significant} falls."]
+
+[[cards]]
+id = 1111
+week = "sw11-12"
+de = "Übernahme; Einführung, Nutzung/Verbreitung (einer Technologie)"
+en = "a_dop_tion"
+pos = "n"
+accept = ["adoption of technology"]
+related = ["to a_dopt_ sth (v)", "a_dop_tion of tech_no_logy", "a_dop_tion rate"]
+examples = ["The graph shows the {adoption} of communication technologies per 100 people."]
+
+# ---------- SW13 ----------
+
+[[cards]]
+id = 1301
+week = "sw13"
+de = "kompetent"
+en = "pro_fi_cient"
+pos = "adj"
+related = ["pro_fi_ciency (n)"]
+examples = ["We need to help our students become {proficient} readers."]
+
+[[cards]]
+id = 1302
+week = "sw13"
+de = "eine Vielzahl von"
+en = "an ar_ray_ of sth"
+pos = "n"
+accept = ["a wide array of"]
+related = ["a wide ar_ray_ of sth"]
+examples = ["We need to have a wide {array} {of} strategies and techniques to hand."]
+
+[[cards]]
+id = 1303
+week = "sw13"
+de = "nachträglich"
+en = "(to add sth) as an _af_terthought"
+pos = "phr"
+accept = ["add as an afterthought"]
+examples = ["Reading strategies are often added {as} {an} {afterthought}."]
+
+[[cards]]
+id = 1304
+week = "sw13"
+de = "umfassen"
+en = "to com_prise_ sth"
+pos = "v"
+related = ["= to con_sist_ of sth", "NOT: com_prise_ of sth"]
+examples = ["Reading strategies often {comprise} nothing more than a set of comprehension questions."]
+
+[[cards]]
+id = 1305
+week = "sw13"
+de = "ergänzen"
+en = "to _su_pplement sth"
+pos = "v"
+related = ["supple_men_tary (adj)"]
+examples = ["We need to {supplement} the tasks in coursebooks."]
+
+[[cards]]
+id = 1306
+week = "sw13"
+de = "letztgültig; endgültig"
+en = "_ul_timate"
+pos = "adj"
+related = ["_ul_timate aim/goal: übergeordnetes / letztlich angestrebtes Ziel", "_ul_timate _out_come", "_ul_timate responsi_bil_ity", "_ul_timately (adv): letztendlich"]
+examples = ["The {ultimate} aim is to give students the necessary skills to operate in real life."]
+
+[[cards]]
+id = 1307
+week = "sw13"
+de = "weglassen"
+en = "to o_mit_ sth"
+pos = "v"
+related = ["more formal for “leave out”"]
+examples = ["You would {omit} any other details."]
+
+[[cards]]
+id = 1308
+week = "sw13"
+de = "ausführlich"
+en = "in depth (phr)\nin-depth + noun (adj)"
+accept = ["in-depth"]
+related = ["read/_stu_dy/ex_a_mine sth in depth", "in-depth analysis"]
+examples = [
+  "You might skim the text first and then decide whether to read it {in} {depth}.",
+  "An {in-depth} analysis of the text is only necessary when you need a detailed understanding of its content.",
+]
+
+[[cards]]
+id = 1309
+week = "sw13"
+de = "fundierte Vermutung"
+en = "an _e_ducated guess"
+pos = "n"
+examples = ["The information helped me make an {educated} {guess} as to why the dish had that name."]
+
+[[cards]]
+id = 1310
+week = "sw13"
+de = "sich (nicht) gegenseitig ausschliessend"
+en = "(not) _mu_tually ex_clu_sive"
+pos = "adj"
+accept = ["not mutually exclusive"]
+related = ["(not) to _mu_tually ex_clude_ each other (v)", "→ A and B (do not) _mu_tually ex_clude_ each _o_ther."]
+examples = ["Top-down and bottom-up approaches are not {mutually} {exclusive}."]
+
+[[cards]]
+id = 1311
+week = "sw13"
+de = "umfassend"
+en = "compre_hen_sive"
+pos = "adj"
+examples = ["Intensive reading helps you gain {comprehensive} knowledge and understanding."]
+
+[[cards]]
+id = 1312
+week = "sw13"
+de = "langfristiges Behalten (von Information)"
+en = "re_ten_tion"
+pos = "n"
+related = ["to re_tain_ sth (v)", "re_tain_ infor_ma_tion", "NOT: re_tain_ informations"]
+examples = ["Reviewing material can improve long-term {retention}."]
