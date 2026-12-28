@@ -61,7 +61,7 @@ Beim Betrieb zu beachten:
 - **Alle Fragen:** zufällig durch alle 165 Fragen, bei jeder «Kann ich» oder «Kann ich nicht». Der Stand
   bleibt gespeichert, du kannst jederzeit aufhören und später weitermachen. Am Schluss nur die nicht
   gekonnten nochmals, oder von vorne.
-- **Prüfung:** 4 zufällige Fragen aus verschiedenen Themen, 20 Minuten. Lösungen und Selbstbewertung
+- **Prüfung:** 6 zufällige Fragen aus verschiedenen Themen, 20 Minuten. Lösungen und Selbstbewertung
   erst am Schluss, mit Richtnote.
 - **Wiederholen:** was heute fällig ist. Gekonnte Fragen kommen nach 1, 3, 7 und 14 Tagen wieder,
   nicht gekonnte sofort.

@@ -1,11 +1,11 @@
-// Exam: 4 random questions in 20 minutes. Answers come at the end, then you grade yourself.
+// Exam: 6 random questions in 20 minutes. Answers come at the end, then you grade yourself.
 import { app, save, show } from './app.ts';
 import { h } from './dom.ts';
 import { clock, gradeOf, pickExam, plural } from './logic.ts';
 import { labels, prompt, solution } from './parts.ts';
 import type { Question, Rating } from './types.ts';
 
-const COUNT = 4;
+const COUNT = 6;
 const SECONDS = 20 * 60;
 const RATINGS: [Rating, string, string][] = [[0, 'Nein', 'no'], [1, 'Teilweise', ''], [2, 'Ja', 'yes']];
 

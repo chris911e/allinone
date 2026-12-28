@@ -46,7 +46,7 @@ export function home(): void {
         h('a', { class: 'btn primary', href: '#/alle' }, done === 0 ? 'Starten' : done < questions.length ? 'Weiter' : 'Ergebnis')),
       due.length > 0 && mode('Wiederholen', `${plural(due.length, 'Frage ist', 'Fragen sind')} heute wieder fällig.`,
         h('button', { type: 'button', class: 'btn', onClick: () => practice('Wiederholen', shuffle(due)) }, 'Wiederholen')),
-      mode('Prüfung', ['4 zufällige Fragen, 20 Minuten.', last && ` Letzte Note: ${gradeOf(last.points, last.count).toFixed(1)}`],
+      mode('Prüfung', ['6 zufällige Fragen, 20 Minuten.', last && ` Letzte Note: ${gradeOf(last.points, last.count).toFixed(1)}`],
         h('a', { class: 'btn', href: '#/pruefung' }, 'Zur Prüfung'))),
     h('h2', null, 'Nach Thema'),
     h('div', { class: 'box topics' },
