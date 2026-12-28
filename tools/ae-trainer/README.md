@@ -66,6 +66,7 @@ Beim Betrieb zu beachten:
 - **Quiz:** Semesterwochen, Fragearten (Eintippen, Auswählen, Anwendung), Anzahl und Auswahl der Wörter einstellen.
   Wird automatisch korrigiert, die Resultate bleiben gespeichert. Bei einem Synonym hilft «War doch richtig».
 - **Heute fällig:** Gekonnte Wörter kommen nach 1, 3, 7 und 14 Tagen wieder, nicht gekonnte sofort.
+- **Statistik:** Lernstand und Antworten pro Tag sowie die Quiz-Resultate als Diagramme, für 14 Tage, 30 Tage oder alles.
 - **Wörter:** alles durchsuchen. Dazu eigene Notizen, Wörter merken, letzte Bewertung rückgängig machen.
 
 Tasten: `Leertaste` dreht die Karte, `←` kann ich nicht, `→` kann ich, `Z` rückgängig. Im Quiz `1` bis `4` und `Enter`.
@@ -99,7 +100,7 @@ sieht nie ein Passwort und behält keine Tokens, nur die Benutzer-ID und den Nam
 ```
 index.html, styles/   Seite und Design
 fonts/                Source Serif 4 (Titel, Wörter), Mona Sans (Text), Monaspace Neon (Tasten); SIL Open Font License
-src/                  TypeScript-Frontend (logic.ts ohne DOM, figures.ts Abbildungen, Rest Ansichten)
+src/                  TypeScript-Frontend (logic.ts ohne DOM, figures.ts Abbildungen, charts.ts Diagramme, Rest Ansichten)
 test/                 Tests für logic.ts
 server/               FastAPI + SQLite (sqlite3 aus der Standardbibliothek), liefert auch die Seite aus
 ```

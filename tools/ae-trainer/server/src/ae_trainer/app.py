@@ -17,7 +17,7 @@ from . import content as vocabulary
 from . import db
 from .auth import CurrentUser, User, add_login, current_user, signed_in
 from .config import TOOL, Settings
-from .progress import CardProgress, replay, streak
+from .progress import CardProgress, Day, history, replay, streak
 
 Kind = Literal["card", "type", "choice", "use"]
 
@@ -149,6 +149,15 @@ def create_app(settings: Settings, now: Callable[[], datetime] = lambda: datetim
     def get_progress(user: CurrentUser) -> Progress:
         with db.transaction(path) as conn:
             return progress(conn, user)
+
+    @api.get("/stats")
+    def get_stats(user: CurrentUser) -> list[Day]:
+        with db.transaction(path) as conn:
+            rows = conn.execute(
+                "SELECT card, kind, correct, at FROM reviews WHERE user = ? ORDER BY id", (str(user.id),)
+            )
+            reviews = [(r["card"], r["kind"], bool(r["correct"]), local_day(r["at"])) for r in rows]
+        return history(reviews, known, now().astimezone().date())
 
     @api.post("/reviews")
     def add_review(body: ReviewIn, user: CurrentUser) -> Progress:

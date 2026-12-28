@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildQuiz, choices, fitsGap, headword, isRight, normalize, parseExample, runOrder, shuffle, tally, type Setup } from '../src/logic.ts';
-import type { Card, Progress, Word } from '../src/types.ts';
+import { buildQuiz, choices, fitsGap, headword, isRight, niceTicks, normalize, parseExample, runOrder, shuffle, summarize, tally, type Setup } from '../src/logic.ts';
+import type { Card, Day, Progress, Word } from '../src/types.ts';
 
 const w = (id: number, over: Partial<Word> = {}): Word => ({ id, week: 'sw1', de: `de${id}`, en: `en${id}`, accept: [], related: [], examples: ['A {gap}.'], ...over });
 const card = (over: Partial<Card>): Card => ({ box: 1, known: null, used: null, seen: 1, is_due: false, star: false, note: '', ...over });
@@ -66,4 +66,23 @@ test('no word in the vocabulary boils down to nothing', () => {
   const words = [...toml.matchAll(/^en = (".*")$/gm)].map((m) => JSON.parse(m[1]!) as string);
   assert.equal(words.length, 124);
   for (const en of words.flatMap((x) => x.split('\n'))) assert.ok(normalize(en).length > 2, en);
+});
+
+test('statistics: totals of a period, compared with the day before it', () => {
+  const day = (known: number, answers: number, right: number): Day => ({ day: '2027-01-10', known, unknown: 0, answers, right });
+  const all = [day(0, 0, 0), day(3, 5, 3), day(3, 0, 0), day(7, 6, 4)];
+  const { days, ...last2 } = summarize(all, 2);
+  assert.equal(days.length, 2);
+  assert.deepEqual(last2, { known: 7, gained: 4, answers: 6, right: 4, learned: 1, span: 2 });
+  assert.equal(summarize(all, 0).span, 3);
+  assert.equal(summarize(all, 0).gained, 7);
+  assert.equal(summarize(all, 30).answers, 11);
+  assert.equal(summarize([], 30).known, 0);
+});
+
+test('axis: round whole numbers that cover the maximum', () => {
+  assert.deepEqual(niceTicks(0), [0, 1]);
+  assert.deepEqual(niceTicks(3), [0, 1, 2, 3]);
+  assert.deepEqual(niceTicks(165), [0, 50, 100, 150, 200]);
+  assert.deepEqual(niceTicks(40), [0, 10, 20, 30, 40]);
 });

@@ -266,6 +266,7 @@ def test_nothing_works_without_login(make: Make) -> None:
     for method, path in [
         ("GET", "/api/content"),
         ("GET", "/api/progress"),
+        ("GET", "/api/stats"),
         ("POST", "/api/reviews"),
         ("DELETE", "/api/reviews/1"),
         ("PATCH", "/api/reviews/1"),
@@ -312,3 +313,24 @@ def test_users_are_separate(make: Make) -> None:
     assert body["run"] == {"101": True}
     card = body["cards"]["101"]
     assert (card["note"], card["star"], card["known"]) == ("privat", True, True)
+
+
+def test_stats_show_every_day(make: Make, clock: Clock) -> None:
+    client = make()
+    assert client.get("/api/stats").json() == []
+    cards = client.get("/api/content").json()["cards"]
+    a, b = [c["id"] for c in cards if c.get("examples")][:2]
+    client.post("/api/reviews", json={"card": a, "kind": "card", "correct": True})
+    client.post("/api/reviews", json={"card": b, "kind": "type", "correct": False})
+    clock.now += timedelta(days=2)
+    client.post("/api/reviews", json={"card": b, "kind": "choice", "correct": True})
+    client.post("/api/reviews", json={"card": a, "kind": "use", "correct": False})  # an answer, but a stays known
+    days = client.get("/api/stats").json()
+    assert [d["day"] for d in days] == ["2027-01-09", "2027-01-10", "2027-01-11", "2027-01-12"]
+    assert [(d["known"], d["unknown"], d["answers"], d["right"]) for d in days] == [
+        (0, 0, 0, 0),
+        (1, 1, 2, 1),
+        (1, 1, 0, 0),
+        (2, 0, 2, 1),
+    ]
+    assert make(BOB).get("/api/stats").json() == []

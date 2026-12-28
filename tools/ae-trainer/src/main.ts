@@ -4,9 +4,10 @@ import { catalog } from './catalog.ts';
 import { h } from './dom.ts';
 import { home } from './home.ts';
 import { quizSetup } from './quiz.ts';
+import { stats } from './stats.ts';
 import { studyWeek } from './study.ts';
 
-const routes: Record<string, () => void> = { '#/': home, '#/quiz': quizSetup, '#/woerter': catalog };
+const routes: Record<string, () => void> = { '#/': home, '#/quiz': quizSetup, '#/statistik': stats, '#/woerter': catalog };
 
 function route(): void {
   const week = app.content.weeks.find((w) => location.hash === `#/woche/${w.id}`);

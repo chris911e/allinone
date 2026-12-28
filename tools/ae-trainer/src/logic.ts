@@ -1,5 +1,5 @@
 // Pure logic, no DOM: checking answers, building quizzes, counting.
-import type { Card, Kind, Progress, Word } from './types.ts';
+import type { Card, Day, Kind, Progress, Word } from './types.ts';
 
 const EMPTY: Card = { box: 0, known: null, used: null, seen: 0, is_due: false, star: false, note: '' };
 export const cardOf = (p: Progress, id: number): Card => p.cards[id] ?? EMPTY;
@@ -96,3 +96,27 @@ export function choices(w: Word, words: Word[], random?: () => number): Word[] {
 }
 
 export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+// ---------- statistics ----------
+
+export interface Summary { days: Day[]; known: number; gained: number; answers: number; right: number; learned: number; span: number }
+
+/** The last `count` days (0 = all) and their totals. `gained` compares with the day before; `span` leaves out the empty first entry. */
+export function summarize(all: Day[], count: number): Summary {
+  const days = count ? all.slice(-count) : all;
+  const sum = (pick: (d: Day) => number) => days.reduce((total, d) => total + pick(d), 0);
+  const known = days.at(-1)?.known ?? 0;
+  return {
+    days, known, gained: known - (all[all.length - days.length - 1]?.known ?? 0),
+    answers: sum((d) => d.answers), right: sum((d) => d.right), learned: sum((d) => Number(d.answers > 0)),
+    span: Math.max(0, Math.min(days.length, all.length - 1)),
+  };
+}
+
+/** Round axis values from 0 up to at least `max`, whole numbers only. */
+export function niceTicks(max: number): number[] {
+  const rough = Math.max(max, 1) / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = Math.max(1, [1, 2, 5, 10].map((n) => n * power).find((n) => n >= rough)!);
+  return Array.from({ length: Math.ceil(Math.max(max, 1) / step) + 1 }, (_, i) => i * step);
+}

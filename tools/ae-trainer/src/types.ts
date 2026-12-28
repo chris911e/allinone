@@ -50,3 +50,6 @@ export interface Progress {
   /** How often a week was repeated. */
   repeats: Record<string, number>;
 }
+
+/** One day of the statistics: how many cards were known at its end, and the answers given on it. */
+export interface Day { day: string; known: number; unknown: number; answers: number; right: number }
